@@ -111,12 +111,14 @@ const field = (s: string): string => {
 
 /** The activity Discord shows: "Listening to Blutheist", the song, the artist, the cover (or the logo), the bar. */
 export function buildActivity(song: PresenceInput, now: number): Record<string, unknown> {
-  const start = Math.round(now - Math.max(0, song.positionSec) * 1000);
+  // Discord's progress bar wants Unix SECONDS for both ends (milliseconds only give a plain elapsed counter).
+  const startMs = now - Math.max(0, song.positionSec) * 1000;
+  const start = Math.round(startMs / 1000);
   const activity: Record<string, unknown> = {
     type: 2, // Listening
     details: field(song.title || "Unknown song"),
     state: field(song.artist || "Unknown artist"),
-    timestamps: song.durationSec > 0 ? { start, end: Math.round(start + song.durationSec * 1000) } : { start },
+    timestamps: song.durationSec > 0 ? { start, end: Math.round((startMs + song.durationSec * 1000) / 1000) } : { start },
     instance: false,
   };
   const cover = song.cover && /^https:\/\//i.test(song.cover) && song.cover.length <= 256 ? song.cover : undefined;
@@ -144,7 +146,7 @@ const RECONNECT_MIN_MS = 5_000;
 const RECONNECT_MAX_MS = 30_000;
 /** Discord allows a handful of activity updates per 20 s: never send faster than this. */
 const SEND_GAP_MS = 2_500;
-/** A restarted song's timeline that differs by less than this is the same timeline. */
+/** A restarted song's timeline (compared in ms; timestamps are in seconds) that differs by less than this is the same timeline. */
 const SAME_START_MS = 2_000;
 
 export class DiscordPresence {
@@ -247,7 +249,7 @@ export class DiscordPresence {
     const activity = buildActivity(live, now);
     const start = (activity.timestamps as { start: number }).start;
     const key = JSON.stringify({ ...activity, timestamps: undefined });
-    if (key === this.sentKey && Math.abs(start - this.sentStart) < SAME_START_MS) return;
+    if (key === this.sentKey && Math.abs(start - this.sentStart) * 1000 < SAME_START_MS) return;
     this.sentKey = key;
     this.sentStart = start;
     this.send(activity);

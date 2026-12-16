@@ -21,6 +21,7 @@ export function watchDiscord(): () => void {
   let key = "";
   let reportedPos = 0;
   let reportedAt = 0;
+  let reportedDur = 0;
 
   const report = (): void => {
     const { enabled } = config();
@@ -31,6 +32,7 @@ export function watchDiscord(): () => void {
       // Nothing is playing (or it is a private file on this computer): no status.
       if (key !== "") {
         key = "";
+        reportedDur = 0;
         void bridge.discordSetSong(null).catch(() => undefined);
       }
       return;
@@ -38,16 +40,21 @@ export function watchDiscord(): () => void {
     const nextKey = track.id;
     const now = Date.now();
     const expected = reportedPos + (now - reportedAt) / 1000;
-    if (nextKey === key && Math.abs(p.position - expected) < SEEK_JUMP_SEC) return;
+    // The song's length makes Discord draw the progress bar. Some tracks arrive without one (0), so fall back to
+    // the length the player itself measured, and report again as soon as it becomes known.
+    const durationSec = track.duration > 0 ? track.duration : !p.blendInto && p.duration > 0 ? p.duration : 0;
+    const durationChanged = Math.abs(durationSec - reportedDur) > 1;
+    if (nextKey === key && !durationChanged && Math.abs(p.position - expected) < SEEK_JUMP_SEC) return;
     key = nextKey;
     reportedPos = p.position;
     reportedAt = now;
+    reportedDur = durationSec;
     void bridge
       .discordSetSong({
         title: track.title,
         artist: track.artist,
         album: track.album,
-        durationSec: track.duration,
+        durationSec,
         positionSec: p.position,
         cover: /^https:\/\//i.test(track.thumb) ? track.thumb : undefined,
       })

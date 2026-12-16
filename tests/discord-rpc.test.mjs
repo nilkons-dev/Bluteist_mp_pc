@@ -51,7 +51,7 @@ test("activity: listening, song, artist, cover, time bar, no link button", () =>
   assert.equal(a.type, 2);
   assert.equal(a.details, "Tum Hi Ho");
   assert.equal(a.state, "Arijit Singh");
-  assert.deepEqual(a.timestamps, { start: 970_000, end: 1_210_000 });
+  assert.deepEqual(a.timestamps, { start: 970, end: 1210 }); // Unix seconds: Discord draws the progress bar from these
   assert.equal(a.assets.large_image, "https://x.test/c.jpg");
   assert.equal(a.assets.small_image, "logo");
   assert.equal(a.buttons, undefined);
@@ -63,7 +63,7 @@ test("activity: short text padded, no cover over http, unknown length has no end
   assert.deepEqual(Object.keys(a.assets), ["large_image", "large_text"]);
   assert.equal(a.assets.large_image, "logo"); // no usable cover: Blutheist's logo instead
   assert.equal(a.buttons, undefined);
-  assert.deepEqual(a.timestamps, { start: 5000 });
+  assert.deepEqual(a.timestamps, { start: 5 });
   assert.ok(buildActivity({ title: "T".repeat(500), artist: "A", durationSec: 1, positionSec: 0 }, 1).details.length <= 128);
 });
 
