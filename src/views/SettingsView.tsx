@@ -30,8 +30,6 @@ import {
   Download,
   Droplets,
   Fish,
-  ExternalLink,
-  KeyRound,
   FileDown,
   FileMusic,
   FileUp,
@@ -697,25 +695,18 @@ const MATCH_LANGUAGE_LABEL: Record<MatchLanguage | "", string> = {
 };
 
 /**
- * Discord "Listening to" status. Discord shows the NAME of the application as the activity ("Listening to Blutheist"),
- * so each listener makes their own application (free, a minute) and pastes its Application ID here.
- * The id is public and never a secret; it stays on this computer.
+ * Discord "Listening to" status. Blutheist has its own Discord application, so there is nothing to set up:
+ * switch it on and, with the Discord app open on this computer, your profile shows the song.
  */
 function DiscordLiveIcon({ className }: { className?: string }) {
   return <DiscordIcon live className={className} />;
 }
 
-const DISCORD_PORTAL = "https://discord.com/developers/applications";
-
 function DiscordGroup() {
   const enabled = useSettings((s) => s.discordEnabled);
-  const appId = useSettings((s) => s.discordAppId);
   const setEnabled = useSettings((s) => s.setDiscordEnabled);
-  const setAppId = useSettings((s) => s.setDiscordAppId);
-  const [draft, setDraft] = useState(appId);
   const [status, setStatus] = useState<{ state: string; message?: string; user?: string } | null>(null);
 
-  useEffect(() => setDraft(appId), [appId]);
   useEffect(() => {
     const bridge = window.bytune;
     if (!enabled || !bridge?.discordStatus) {
@@ -736,78 +727,26 @@ function DiscordGroup() {
       dead = true;
       window.clearInterval(timer);
     };
-  }, [enabled, appId]);
+  }, [enabled]);
 
-  const commit = (): void => {
-    const clean = draft.replace(/\D/g, "");
-    if (clean !== appId) setAppId(clean);
-    else setDraft(clean);
-  };
-  const validId = /^\d{15,22}$/.test(appId);
   const statusText = !enabled
     ? "Off"
-    : !validId
-      ? "Paste your Application ID below"
-      : status?.state === "connected"
-        ? status.user
-          ? `Connected to Discord as ${status.user}`
-          : "Connected to Discord"
-        : status?.message ?? (status?.state === "invalid" ? "Check the Application ID" : "Connecting to Discord…");
+    : status?.state === "connected"
+      ? status.user
+        ? `Connected to Discord as ${status.user}`
+        : "Connected to Discord"
+      : status?.message ?? "Connecting to Discord…";
 
   return (
     <Group
       title="Discord"
-      note="Show what you're listening to on your Discord profile, like Spotify does. Discord names the activity after an application you create yourself, so call it Blutheist. Only the song, artist and cover are shared, and only while a song plays."
+      note="Show what you're listening to on your Discord profile, like Spotify does. The Discord app must be open on this computer. Only the song, artist and cover are shared, and only while a song plays."
     >
       <Row
         icon={status?.state === "connected" ? DiscordLiveIcon : DiscordIcon}
         title="Connect Discord"
         note={statusText}
         toggle={{ checked: enabled, onChange: setEnabled }}
-      />
-      <Row
-        icon={ExternalLink}
-        title="1 · Create your application"
-        note="Open the Discord Developer Portal, press New Application, name it Blutheist, then copy its Application ID from General Information."
-        control={
-          <Button kind="primary" onClick={() => window.open(DISCORD_PORTAL, "_blank", "noopener")}>
-            Open Developer Portal
-          </Button>
-        }
-      />
-      <Row
-        icon={KeyRound}
-        title="2 · Application ID"
-        note="Paste the number here (about 18 digits). Discord must be open on this computer."
-        control={
-          <input
-            value={draft}
-            inputMode="numeric"
-            spellCheck={false}
-            autoComplete="off"
-            placeholder="123456789012345678"
-            aria-label="Discord Application ID"
-            maxLength={22}
-            onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
-            onBlur={commit}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                commit();
-                (e.target as HTMLInputElement).blur();
-              }
-            }}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: 210,
-              padding: "6px 10px",
-              borderRadius: 8,
-              border: "1px solid var(--line, rgb(var(--fg) / .14))",
-              background: "rgb(var(--fg) / .06)",
-              color: "inherit",
-              font: "inherit",
-            }}
-          />
-        }
       />
     </Group>
   );

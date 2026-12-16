@@ -8,7 +8,7 @@ import net from "node:net";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DiscordPresence, OP, buildActivity, decodeFrames, encodeFrame, ipcPaths, normalizeAppId } from "../.test-build/discord-rpc.mjs";
+import { DEFAULT_APP_ID, DiscordPresence, OP, buildActivity, decodeFrames, encodeFrame, ipcPaths, normalizeAppId } from "../.test-build/discord-rpc.mjs";
 
 test("frames round-trip, split across chunks and glued together", () => {
   const a = encodeFrame(OP.FRAME, { hello: "wörld" });
@@ -31,6 +31,10 @@ test("application ids: only snowflakes", () => {
   assert.equal(normalizeAppId(undefined), null);
 });
 
+test("Blutheist's own application id is a valid snowflake", () => {
+  assert.equal(normalizeAppId(DEFAULT_APP_ID), DEFAULT_APP_ID);
+});
+
 test("paths: pipes on Windows, sockets elsewhere", () => {
   assert.equal(ipcPaths("win32", {})[0], "\\\\?\\pipe\\discord-ipc-0");
   const p = ipcPaths("linux", { XDG_RUNTIME_DIR: "/run/user/1000/" });
@@ -49,13 +53,15 @@ test("activity: listening, song, artist, cover, time bar, no link button", () =>
   assert.equal(a.state, "Arijit Singh");
   assert.deepEqual(a.timestamps, { start: 970_000, end: 1_210_000 });
   assert.equal(a.assets.large_image, "https://x.test/c.jpg");
+  assert.equal(a.assets.small_image, "logo");
   assert.equal(a.buttons, undefined);
 });
 
 test("activity: short text padded, no cover over http, unknown length has no end", () => {
   const a = buildActivity({ title: "X", artist: "", durationSec: 0, positionSec: 0, cover: "http://x.test/c.jpg" }, 5000);
   assert.ok(a.details.length >= 2 && a.state.length >= 2);
-  assert.equal(a.assets, undefined);
+  assert.deepEqual(Object.keys(a.assets), ["large_image", "large_text"]);
+  assert.equal(a.assets.large_image, "logo"); // no usable cover: Blutheist's logo instead
   assert.equal(a.buttons, undefined);
   assert.deepEqual(a.timestamps, { start: 5000 });
   assert.ok(buildActivity({ title: "T".repeat(500), artist: "A", durationSec: 1, positionSec: 0 }, 1).details.length <= 128);
@@ -101,6 +107,11 @@ test("a full conversation with a fake Discord", async () => {
     assert.equal(after.length, 2);
     assert.equal(after[1].data.args.activity, undefined);
     assert.equal(d.configure({ enabled: false, appId: "" }).state, "off");
+    // No id at all: Blutheist's own application is used.
+    assert.equal(d.configure({ enabled: true }).state, "connecting");
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(clientId, DEFAULT_APP_ID);
+    assert.equal(d.getStatus().state, "connected");
   } finally {
     d.shutdown();
     server.close();
@@ -108,9 +119,9 @@ test("a full conversation with a fake Discord", async () => {
   }
 });
 
-test("bad id and missing Discord are reported, not thrown", () => {
+test("missing Discord is reported, not thrown; a junk id falls back to Blutheist's own", () => {
   const d = new DiscordPresence({ paths: () => [] });
-  assert.equal(d.configure({ enabled: true, appId: "abc" }).state, "invalid");
+  assert.equal(d.configure({ enabled: true, appId: "abc" }).state, "unavailable");
   assert.equal(d.configure({ enabled: false, appId: "" }).state, "off");
   d.shutdown();
 });

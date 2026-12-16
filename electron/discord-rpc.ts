@@ -2,7 +2,7 @@
  * Discord "Listening to" status, over Discord's local IPC (the same channel Spotify's own presence uses).
  *
  * The Discord desktop app listens on a named pipe (Windows) or a socket file (macOS / Linux) called
- * discord-ipc-0 … discord-ipc-9. Blutheist says hello with the listener's own Discord application id, and from
+ * discord-ipc-0 … discord-ipc-9. Blutheist says hello with its own Discord application id (the same one for everybody, public by design), and from
  * then on sets or clears one activity: the song, its artist, the cover and how far into the song it is.
  * Nothing leaves the computer except through the Discord app; there is no token and no login.
  *
@@ -94,6 +94,14 @@ export function normalizeAppId(raw: unknown): string | null {
   return /^\d{15,22}$/.test(id) ? id : null;
 }
 
+/**
+ * Blutheist's own Discord application. Discord names the activity after it ("Listening to Blutheist").
+ * An application id is public by design (it is not a secret or a token), so it is safe to ship in the app.
+ */
+export const DEFAULT_APP_ID = "1573610942950809600";
+/** Art asset keys uploaded to the application (Developer Portal → Rich Presence → Art Assets). */
+export const LOGO_ASSET = "logo";
+
 const clip = (s: string, max: number): string => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 /** Discord refuses a text field shorter than two characters. */
 const field = (s: string): string => {
@@ -101,7 +109,7 @@ const field = (s: string): string => {
   return t.length >= 2 ? t : t + "​".repeat(2 - t.length);
 };
 
-/** The activity Discord shows: "Listening to <your application's name>", the song, the artist, the cover, the bar. */
+/** The activity Discord shows: "Listening to Blutheist", the song, the artist, the cover (or the logo), the bar. */
 export function buildActivity(song: PresenceInput, now: number): Record<string, unknown> {
   const start = Math.round(now - Math.max(0, song.positionSec) * 1000);
   const activity: Record<string, unknown> = {
@@ -112,7 +120,10 @@ export function buildActivity(song: PresenceInput, now: number): Record<string, 
     instance: false,
   };
   const cover = song.cover && /^https:\/\//i.test(song.cover) && song.cover.length <= 256 ? song.cover : undefined;
-  if (cover) activity.assets = { large_image: cover, large_text: clip((song.album || song.title || "").trim() || "Blutheist", 128) };
+  const text = clip((song.album || song.title || "").trim() || "Blutheist", 128);
+  activity.assets = cover
+    ? { large_image: cover, large_text: text, small_image: LOGO_ASSET, small_text: "Blutheist" }
+    : { large_image: LOGO_ASSET, large_text: text };
   return activity;
 }
 
@@ -172,16 +183,11 @@ export class DiscordPresence {
     return this.status;
   }
 
-  /** Turn it on or off, or change the application id. Safe to call with the same values again. */
-  configure(config: { enabled: boolean; appId: unknown }): DiscordStatus {
-    const id = normalizeAppId(config.appId);
+  /** Turn it on or off. Safe to call with the same values again. */
+  configure(config: { enabled: boolean; appId?: unknown }): DiscordStatus {
+    // No id given: Blutheist's own application. (A valid id passed in, e.g. by tests, still wins.)
+    const id = normalizeAppId(config.appId) ?? DEFAULT_APP_ID;
     const enabled = config.enabled === true;
-    if (enabled && !id) {
-      this.enabled = false;
-      this.appId = null;
-      this.teardown(false);
-      return this.setStatus({ state: "invalid", message: "Enter your Discord application id (a number about 18 digits long)." });
-    }
     if (!enabled && this.status.state !== "off") {
       this.enabled = false;
       this.appId = id;
@@ -331,7 +337,7 @@ export class DiscordPresence {
         // 4000: the application id isn't one Discord knows. Retrying cannot fix that.
         if (code === 4000) {
           this.enabled = true;
-          this.setStatus({ state: "invalid", message: "Discord doesn't know that application id. Check it in the Developer Portal." });
+          this.setStatus({ state: "invalid", message: "Discord doesn't recognise Blutheist's application id. Please update Blutheist." });
         }
         socket.destroy();
       } else if (op === OP.FRAME) {

@@ -654,8 +654,8 @@ function registerIpc(): void {
   });
   // Discord "Listening to" status. The renderer says what is playing; this process owns the connection.
   ipc.handle("discord:configure", (_e, config: unknown) => {
-    const c = (config ?? {}) as { enabled?: unknown; appId?: unknown };
-    return discord.configure({ enabled: c.enabled === true, appId: c.appId });
+    const c = (config ?? {}) as { enabled?: unknown };
+    return discord.configure({ enabled: c.enabled === true });
   });
   ipc.handle("discord:status", () => discord.getStatus());
   ipc.handle("discord:setSong", (_e, song: unknown) => {

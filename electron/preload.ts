@@ -43,7 +43,7 @@ const api = {
   /** The page is asleep (hidden, or unfocused in gaming mode): main lowers its processes' priority. */
   setBackgroundMode: (sleeping: boolean): void => ipcRenderer.send("perf:setBackground", sleeping === true),
   /** Discord "Listening to" status (electron/discord-rpc.ts). */
-  discordConfigure: (config: { enabled: boolean; appId: string }): Promise<unknown> => ipcRenderer.invoke("discord:configure", config),
+  discordConfigure: (config: { enabled: boolean }): Promise<unknown> => ipcRenderer.invoke("discord:configure", config),
   discordStatus: (): Promise<unknown> => ipcRenderer.invoke("discord:status"),
   discordSetSong: (
     song: { title: string; artist: string; album?: string; durationSec: number; positionSec: number; cover?: string } | null

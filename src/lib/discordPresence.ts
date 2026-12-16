@@ -54,10 +54,7 @@ export function watchDiscord(): () => void {
       .catch(() => undefined);
   };
 
-  const config = (): { enabled: boolean; appId: string } => {
-    const s = useSettings.getState();
-    return { enabled: s.discordEnabled, appId: s.discordAppId };
-  };
+  const config = (): { enabled: boolean } => ({ enabled: useSettings.getState().discordEnabled });
 
   const apply = (): void => {
     const c = config();
