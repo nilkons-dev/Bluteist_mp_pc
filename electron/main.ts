@@ -299,7 +299,7 @@ function applyTray(): void {
 // The window's own ground: what the page paints, and what shows before it does. It follows the colour theme
 // (the page reports it: theme:set), so a light window never shows a dark edge while it resizes.
 const WINDOW_BG_DARK = "#0a0a0a";
-const WINDOW_BG_LIGHT = "#f4eee0";
+const WINDOW_BG_LIGHT = "#f5f4f0";
 let windowBg = WINDOW_BG_DARK;
 // True while the launch intro's acrylic glass is on (setGlass): the ground is then see-through, not windowBg.
 let glassOn = false;

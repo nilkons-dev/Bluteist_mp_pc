@@ -35,7 +35,7 @@ html.intro #intro::before {
 }
 /* Light theme: a cream stage with a dark logo. The artwork is drawn white-on-dark, so the whole stack is inverted. */
 html.intro[data-theme="light"] #intro::before {
-  background: #f4eee0;
+  background: #f5f4f0;
 }
 html.intro[data-theme="light"] .intro-stack {
   filter: invert(1);

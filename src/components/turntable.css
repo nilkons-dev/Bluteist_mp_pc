@@ -68,12 +68,12 @@
 :root[data-theme="light"] .np-ico { stroke-width: 2.5; }
 :root[data-theme="light"] .np-eqb .np-ico,
 :root[data-theme="light"] .np-8db .np-ico { opacity: .85; }
-:root[data-theme="light"] .np-ib.on { background: #17161a; color: #f6f0e1; box-shadow: none; }
-:root[data-theme="light"] .np button.np-ib.on { color: #f6f0e1; }
-:root[data-theme="light"] .np-eqb.on { background: #17161a !important; color: #f6f0e1 !important; }
+:root[data-theme="light"] .np-ib.on { background: #17161a; color: #fbfaf6; box-shadow: none; }
+:root[data-theme="light"] .np button.np-ib.on { color: #fbfaf6; }
+:root[data-theme="light"] .np-eqb.on { background: #17161a !important; color: #fbfaf6 !important; }
 :root[data-theme="light"] .np-8db.on .np-ico,
 :root[data-theme="light"] .np-ib.on .np-ico { opacity: 1; }
 /* The turntable: the record's rim, the arm and the arm's pivot ring turn graphite against the cream. */
 :root[data-theme="light"] .np-ring { stroke: #17161a; }
 :root[data-theme="light"] .np-arm { fill: #17161a; }
-:root[data-theme="light"] .np-poster { background: #e9e2d0; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
+:root[data-theme="light"] .np-poster { background: #ecebe6; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
