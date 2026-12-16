@@ -81,7 +81,7 @@ export function LyricsCenter() {
 
   return (
     <div
-      className="group relative flex-1 min-h-0 rounded-2xl overflow-hidden animate-fade-in"
+      className="dark-island group relative flex-1 min-h-0 rounded-2xl overflow-hidden animate-fade-in"
       style={{ background: `rgb(${palette.background})` }}
     >
       {/* Subtle artwork-coloured blobs over the palette floor. */}

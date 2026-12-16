@@ -193,11 +193,11 @@ export function EyeTransport() {
             <defs>
               <clipPath id={`${uid}a`}><path d={EYE_ALMOND} /></clipPath>
             </defs>
-            <path fill="#fff" d={EYE_BODY} />
+            <path style={{ fill: "rgb(var(--ink-hi))" }} d={EYE_BODY} />
             <g ref={eyeGRef} className="et-eyeg">
-              <path fill="#000" d={EYE_ALMOND} />
+              <path style={{ fill: "rgb(var(--on-primary))" }} d={EYE_ALMOND} />
               <g clipPath={`url(#${uid}a)`}>
-                <g ref={glyphRef} className="et-glyph" fill="#fff">
+                <g ref={glyphRef} className="et-glyph" style={{ fill: "rgb(var(--ink-hi))" }}>
                   <path className="et-g et-gplay" d="M575 488Q608 600 575 712Q697 668 788 600Q697 532 575 488Z" />
                   <g className="et-g et-gpause">
                     <path d="M588 488C612 555 612 645 588 712C564 645 564 555 588 488Z" />
@@ -268,7 +268,7 @@ export function EyeTransport() {
         >
           <div className="et-rail"><div className="et-fill" style={{ width: `${pct}%` }} /></div>
           <div className="et-knob" style={{ left: `${pct}%` }}>
-            <svg viewBox="0 0 48 48"><path fill="#fff" d="M24 2C24 15 33 24 46 24C33 24 24 33 24 46C24 33 15 24 2 24C15 24 24 15 24 2Z" /></svg>
+            <svg viewBox="0 0 48 48"><path style={{ fill: "rgb(var(--ink-hi))" }} d="M24 2C24 15 33 24 46 24C33 24 24 33 24 46C24 33 15 24 2 24C15 24 24 15 24 2Z" /></svg>
           </div>
         </div>
         <span ref={tdRef}>{fmtTime(duration)}</span>

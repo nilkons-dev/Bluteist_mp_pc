@@ -60,7 +60,7 @@ function BrandHeader() {
   return (
     <div className="flex items-center gap-3" data-intro-target>
       <EyeLogo data-intro-mark className="h-9 w-auto block" />
-      <img data-intro-word src={brandWord} alt="Blutheist" draggable={false} className="h-[26px] w-auto block" />
+      <img data-intro-word src={brandWord} alt="Blutheist" draggable={false} className="brand-img h-[26px] w-auto block" />
     </div>
   );
 }

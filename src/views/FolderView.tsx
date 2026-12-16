@@ -150,7 +150,7 @@ export function FolderView({ folderId }: { folderId: string }) {
                     type="button"
                     aria-label={`Add ${p.name} to ${folder.name}`}
                     onClick={() => useLibrary.getState().setPlaylistFolder(p.id, folder.id)}
-                    className="shrink-0 inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-ink-hi/15 text-[13.5px] font-semibold text-ink-hi hover:bg-white hover:text-black hover:border-white transition-colors"
+                    className="shrink-0 inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-ink-hi/15 text-[13.5px] font-semibold text-ink-hi hover:bg-ink-hi hover:text-on-primary hover:border-ink-hi transition-colors"
                   >
                     <Plus className="w-4 h-4" />
                     Add

@@ -67,7 +67,7 @@ import {
   Wifi,
   X,
 } from "lucide-react";
-import { DOWNLOAD_QUALITY_LABEL, LOUDNESS_LABEL, STREAM_QUALITY_LABEL, useSettings } from "../stores/settings";
+import { DOWNLOAD_QUALITY_LABEL, LOUDNESS_LABEL, STREAM_QUALITY_LABEL, THEME_MODES, THEME_MODE_LABEL, useSettings } from "../stores/settings";
 import { isWindows } from "../lib/platform";
 import { useLibrary } from "../stores/library";
 import { shownName, useSession } from "../lib/session";
@@ -103,7 +103,7 @@ const CATEGORIES = [
   { id: "playback", label: "Playback", icon: PlaybackIcon, lede: "How songs start, end and follow each other" },
   { id: "sound", label: "Sound", icon: SoundIcon, lede: "Quality, loudness, where it plays and how it's shaped" },
   { id: "lyrics", label: "Lyrics", icon: LyricsIcon, lede: "How lyrics follow the song" },
-  { id: "display", label: "Display", icon: DisplayIcon, lede: "Motion, glass and how covers show" },
+  { id: "display", label: "Display", icon: DisplayIcon, lede: "Light or dark, motion, glass and how covers show" },
   { id: "library", label: "Library", icon: LibraryIcon, lede: "Your music folders and downloads" },
   { id: "data", label: "Your data", icon: DataIcon, lede: "Your listening, your backups and a fresh start" },
   { id: "about", label: "About", icon: AboutIcon, lede: "The version you're running and where Blutheist lives" },
@@ -800,8 +800,8 @@ function DiscordGroup() {
               width: 210,
               padding: "6px 10px",
               borderRadius: 8,
-              border: "1px solid var(--line, rgba(255,255,255,.14))",
-              background: "rgba(255,255,255,.06)",
+              border: "1px solid var(--line, rgb(var(--fg) / .14))",
+              background: "rgb(var(--fg) / .06)",
               color: "inherit",
               font: "inherit",
             }}
@@ -1210,6 +1210,11 @@ function DisplayPane() {
   const s = useSettings();
   return (
     <>
+      <Group title="Theme" note="Match PC follows your computer's light or dark setting, and changes with it. This choice is for this computer only.">
+        <Row icon={Palette} title="Appearance" note="Light, dark, or the same as your PC">
+          <Choice label="Appearance" value={s.themeMode} options={THEME_MODES} labels={THEME_MODE_LABEL} onChange={s.setThemeMode} />
+        </Row>
+      </Group>
       <Group title="Motion and glass">
         <Row
           icon={AppWindow}
@@ -1579,8 +1584,8 @@ function AboutPane() {
       <section data-setting-group className="st-group">
         {/* The brand's stacked lockup, then the version and the licence, centred. */}
         <div data-setting-row className="st-about">
-          <img src={brandLogo} alt="" aria-hidden className="st-about-mark" />
-          <img src={brandText} alt="Blutheist" className="st-about-word" />
+          <img src={brandLogo} alt="" aria-hidden className="brand-img st-about-mark" />
+          <img src={brandText} alt="Blutheist" className="brand-img st-about-word" />
           <p className="st-about-version">Version {versions?.app ?? "1.1.1"}</p>
           <AboutBody />
         </div>

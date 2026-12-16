@@ -116,11 +116,11 @@ export function PlaylistView({ playlistId }: { playlistId: string }) {
             {facts.topArtist && (
               <>
                 {" · Top artist: "}
-                <span className="font-semibold text-white">{facts.topArtist.name}</span>
+                <span className="font-semibold text-ink-hi">{facts.topArtist.name}</span>
               </>
             )}
             {localCount > 0 && (
-              <span className="block mt-1.5 text-[13px] text-white/60">
+              <span className="block mt-1.5 text-[13px] text-ink-hi/60">
                 {onDevice
                   ? "All its songs are from this computer, so it stays here and doesn't sync."
                   : `${localCount === 1 ? "1 song is" : `${localCount} songs are`} from this computer and ${

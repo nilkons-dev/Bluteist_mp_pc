@@ -5,10 +5,10 @@ import { useUI, type Toast } from "../stores/ui";
 const KIND_STYLES = {
   info: {
     icon: Info,
-    tint: "text-white",
-    badge: "bg-white/[0.14]",
-    ring: "rgba(255,255,255,0.75)",
-    glow: "255 255 255",
+    tint: "text-ink-hi",
+    badge: "bg-ink-hi/[0.14]",
+    ring: "rgb(var(--fg) / 0.75)",
+    glow: "var(--fg)",
   },
   success: {
     icon: Check,
@@ -109,12 +109,12 @@ function ToastCard({ toast, onDone }: { toast: Toast; onDone: () => void }) {
           {/* one-shot light sweep on arrival */}
           <span
             aria-hidden
-            className="toast-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.10] to-transparent"
+            className="toast-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-ink-hi/[0.10] to-transparent"
           />
           {/* icon badge wrapped by the countdown ring */}
           <div className="toast-icon relative shrink-0 w-9 h-9">
             <svg viewBox="0 0 36 36" className="absolute inset-0 w-full h-full -rotate-90">
-              <circle cx="18" cy="18" r="16.75" fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="1.5" />
+              <circle cx="18" cy="18" r="16.75" fill="none" stroke="rgb(var(--fg) / 0.09)" strokeWidth="1.5" />
               <circle
                 cx="18"
                 cy="18"
@@ -137,7 +137,7 @@ function ToastCard({ toast, onDone }: { toast: Toast; onDone: () => void }) {
           <p className="text-[13px] font-medium text-ink-hi leading-snug pr-0.5 select-none">{toast.message}</p>
           <button
             onClick={close}
-            className="relative shrink-0 ml-auto w-6 h-6 rounded-full grid place-items-center text-ink-faint hover:text-ink-hi hover:bg-white/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
+            className="relative shrink-0 ml-auto w-6 h-6 rounded-full grid place-items-center text-ink-faint hover:text-ink-hi hover:bg-ink-hi/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
             title="Dismiss"
             aria-label="Dismiss notification"
           >

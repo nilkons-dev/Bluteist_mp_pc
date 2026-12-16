@@ -124,13 +124,13 @@ export function AlbumView({ albumId }: { albumId: string }) {
 
         <div className="relative flex flex-col items-center text-center px-8 pt-[240px] pb-2">
           <h1
-            className={`font-display ${PAGE_TITLE_SIZE[titleStep(shortTitle(album.title))]} leading-[1.2] font-extrabold tracking-[-0.03em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] break-words max-w-3xl`}
+            className={`font-display ${PAGE_TITLE_SIZE[titleStep(shortTitle(album.title))]} leading-[1.2] font-extrabold tracking-[-0.03em] text-ink-hi drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] break-words max-w-3xl`}
             title={shortTitle(album.title) !== album.title ? album.title : undefined}
           >
             {shortTitle(album.title)}
           </h1>
           {titleSource(album.title) && (
-            <div className="text-[13px] text-white/60 mt-1 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">From {titleSource(album.title)}</div>
+            <div className="text-[13px] text-ink-hi/60 mt-1 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">From {titleSource(album.title)}</div>
           )}
           {album.artistId ? (
             <button
@@ -144,7 +144,7 @@ export function AlbumView({ albumId }: { albumId: string }) {
               {album.artist}
             </div>
           )}
-          <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/70 mt-1.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-hi/70 mt-1.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
             {meta}
           </div>
 
@@ -154,14 +154,14 @@ export function AlbumView({ albumId }: { albumId: string }) {
               disabled={!tracks.length}
               title="Shuffle"
               aria-label="Shuffle"
-              className="w-11 h-11 grid place-items-center rounded-full bg-black/45 border border-white/10 text-white backdrop-blur-sm hover:bg-black/60 transition-all active:scale-[0.98] disabled:opacity-40"
+              className="w-11 h-11 grid place-items-center rounded-full bg-base/55 border border-ink-hi/10 text-ink-hi backdrop-blur-sm hover:bg-base/70 transition-all active:scale-[0.98] disabled:opacity-40"
             >
               <Shuffle className="w-[18px] h-[18px]" />
             </button>
             <button
               onClick={() => play(false)}
               disabled={!tracks.length}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-black/45 border border-white/10 text-[14.5px] font-semibold text-white backdrop-blur-sm hover:bg-black/60 transition-all active:scale-[0.98] disabled:opacity-40"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-base/55 border border-ink-hi/10 text-[14.5px] font-semibold text-ink-hi backdrop-blur-sm hover:bg-base/70 transition-all active:scale-[0.98] disabled:opacity-40"
             >
               <Play className="w-[18px] h-[18px] fill-current" />
               Play
@@ -190,7 +190,7 @@ export function AlbumView({ albumId }: { albumId: string }) {
               }
               title="More options"
               aria-label="More options"
-              className="w-11 h-11 grid place-items-center rounded-full bg-black/45 border border-white/10 text-white backdrop-blur-sm hover:bg-black/60 transition-all active:scale-[0.98]"
+              className="w-11 h-11 grid place-items-center rounded-full bg-base/55 border border-ink-hi/10 text-ink-hi backdrop-blur-sm hover:bg-base/70 transition-all active:scale-[0.98]"
             >
               <MoreHorizontal className="w-[18px] h-[18px]" />
             </button>

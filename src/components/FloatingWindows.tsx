@@ -86,8 +86,8 @@ function AboutWindow() {
   return (
     <Shell id="fw-about" title="About Blutheist">
       <div className="fw-about">
-        <img src={brandLogo} alt="" aria-hidden className="fw-mark" />
-        <img src={brandText} alt="Blutheist" className="fw-word" />
+        <img src={brandLogo} alt="" aria-hidden className="brand-img fw-mark" />
+        <img src={brandText} alt="Blutheist" className="brand-img fw-word" />
         <p className="fw-ver">Version {versions?.app ?? "1.1.1"}</p>
         <AboutBody />
         <div className="fw-foot is-center">

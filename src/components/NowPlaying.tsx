@@ -442,7 +442,7 @@ export function NowPlaying() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] overflow-hidden bg-black animate-fade-in ${
+      className={`dark-island fixed inset-0 z-[100] overflow-hidden bg-black animate-fade-in ${
         exiting ? "fs-exiting" : ""
       } ${idle ? "fs-idle" : ""} ${moving ? "fs-moving" : ""}`}
     >

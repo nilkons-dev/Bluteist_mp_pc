@@ -280,10 +280,10 @@ export function MatchedPlaylistView({ spotifyId, importId = "" }: { spotifyId: s
                   .filter(Boolean)
                   .join(" · ")}
             {(progress || cut) && (
-              <span className="block mt-1.5 text-[13px] text-white/60" aria-live="polite">
+              <span className="block mt-1.5 text-[13px] text-ink-hi/60" aria-live="polite">
                 {[progress, cut].filter(Boolean).join(" ")}
                 {done && failed > 0 && (
-                  <button onClick={() => setAttempt((n) => n + 1)} className="ml-2 inline-flex items-center gap-1 text-white hover:underline">
+                  <button onClick={() => setAttempt((n) => n + 1)} className="ml-2 inline-flex items-center gap-1 text-ink-hi hover:underline">
                     <RotateCw className="w-3.5 h-3.5" /> Try again
                   </button>
                 )}

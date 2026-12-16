@@ -120,7 +120,7 @@ export function ShelfScroller({
           type="button"
           aria-label={dir === 1 ? "Scroll shelf right" : "Scroll shelf left"}
           onClick={() => page(dir)}
-          className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-white/10 bg-black/65 text-ink-hi shadow-elev transition-all duration-150 ease-out hover:scale-110 hover:bg-black/85 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-ink-hi/10 bg-base/75 text-ink-hi shadow-elev transition-all duration-150 ease-out hover:scale-110 hover:bg-base/90 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-hi/50"
         >
           <Icon className="h-[18px] w-[18px]" strokeWidth={2.5} />
         </button>
@@ -524,7 +524,7 @@ export function Switch({
     >
       <span
         className={`absolute top-[3px] w-[20px] h-[20px] rounded-full transition-all duration-200 ${
-          checked ? "left-[19px] bg-on-primary" : "left-[3px] bg-white"
+          checked ? "left-[19px] bg-on-primary" : "left-[3px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
         }`}
       />
     </button>

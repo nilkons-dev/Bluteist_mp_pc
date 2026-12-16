@@ -169,13 +169,13 @@ export function EyeLogo({ interactive = true, ...svgProps }: { interactive?: boo
           <use href={`#${uid}a`} />
         </clipPath>
       </defs>
-      <path fill="#fff" d={EYE_BODY} />
+      <path style={{ fill: "rgb(var(--ink-hi))" }} d={EYE_BODY} />
       <g ref={eyeRef}>
-        <use href={`#${uid}a`} fill="#000" />
+        <use href={`#${uid}a`} style={{ fill: "rgb(var(--on-primary))" }} />
         <g clipPath={`url(#${uid}c)`}>
           <g ref={pupilGRef}>
-            <circle cx={EYE_CX} cy={EYE_CY} r="155" fill="#fff" />
-            <path ref={pupilRef} fill="#000" d={EYE_PUPIL} />
+            <circle cx={EYE_CX} cy={EYE_CY} r="155" style={{ fill: "rgb(var(--ink-hi))" }} />
+            <path ref={pupilRef} style={{ fill: "rgb(var(--on-primary))" }} d={EYE_PUPIL} />
           </g>
         </g>
       </g>

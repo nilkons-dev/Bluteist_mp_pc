@@ -1,9 +1,19 @@
-/** User settings (persisted). Dark theme only — no theme switching. */
+/** User settings (persisted). The colour theme follows the PC (light or dark) unless the listener picks one. */
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { storage } from "../lib/persist";
 import { EIGHT_D_PRESETS, isTuning, type EightDPresetId, type EightDTuning } from "../lib/eightD";
 import type { MatchLanguage } from "../../electron/track-match";
+
+/** Colour theme: follow the PC's own light/dark setting, or always light, or always dark. */
+export type ThemeMode = "system" | "light" | "dark";
+export const THEME_MODES = ["system", "light", "dark"] as const;
+export const THEME_MODE_LABEL: Record<ThemeMode, string> = {
+  system: "Match PC",
+  light: "Light",
+  dark: "Dark",
+};
+export const isThemeMode = (v: unknown): v is ThemeMode => v === "system" || v === "light" || v === "dark";
 
 export type StreamQuality = "low" | "medium" | "high" | "lossless";
 export type DownloadQuality = "standard" | "high" | "lossless";
@@ -88,6 +98,8 @@ interface SettingsState {
   matchLanguage: MatchLanguage | "";
 
   /* Appearance */
+  /** colour theme (this device's own: it never syncs, DEVICE_SETTINGS_FIELDS) */
+  themeMode: ThemeMode;
   reduceAnimation: boolean;
   /** the sound under the launch animation */
   introSound: boolean;
@@ -134,6 +146,7 @@ interface SettingsState {
   setEqAutoHeadroom(v: boolean): void;
   setLoudnessLevel(level: LoudnessLevel): void;
   setMatchLanguage(language: MatchLanguage | ""): void;
+  setThemeMode(v: ThemeMode): void;
   setReduceAnimation(v: boolean): void;
   setIntroSound(v: boolean): void;
   setReduceDynamicBlur(v: boolean): void;
@@ -191,6 +204,7 @@ export const useSettings = create<SettingsState>()(
       loudnessLevel: "loud",
       matchLanguage: "",
 
+      themeMode: "system",
       reduceAnimation: false,
       introSound: true,
       reduceDynamicBlur: false,
@@ -249,6 +263,7 @@ export const useSettings = create<SettingsState>()(
       setEqAutoHeadroom: (eqAutoHeadroom) => set({ eqAutoHeadroom }),
       setLoudnessLevel: (loudnessLevel) => set({ loudnessLevel }),
       setMatchLanguage: (matchLanguage) => set({ matchLanguage }),
+      setThemeMode: (themeMode) => set({ themeMode: isThemeMode(themeMode) ? themeMode : "system" }),
       setReduceAnimation: (reduceAnimation) => set({ reduceAnimation }),
       setIntroSound: (introSound) => {
         // The launch animation runs before the app is up, so it reads this from localStorage (public/intro.js).

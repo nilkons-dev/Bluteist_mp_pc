@@ -36,7 +36,7 @@ export function LikedView() {
             {facts.topArtist && (
               <>
                 {" · Your most liked: "}
-                <span className="font-semibold text-white">{facts.topArtist.name}</span>
+                <span className="font-semibold text-ink-hi">{facts.topArtist.name}</span>
               </>
             )}
           </>

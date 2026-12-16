@@ -12,12 +12,13 @@
     <title>Blutheist</title>
     <!-- The launch intro: public/intro.js plays it (not in the miniplayer's window) before the app loads,
          src/intro.css draws it, src/intro.ts hands over to the app once it has played in full. -->
+    <script src="./theme-boot.js"></script>
     <script src="./intro-sound.js"></script>
     <script src="./intro.js"></script>
     <link rel="stylesheet" href="/src/intro.css" />
     <script type="module" src="/src/main.tsx"></script>
   </head>
-  <body style="background:#0a0a0a">
+  <body>
     <div id="root"></div>
     <div id="intro" role="status" aria-label="Opening Blutheist">
       <div class="intro-stack" id="intro-stack">

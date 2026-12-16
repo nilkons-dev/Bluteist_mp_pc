@@ -460,7 +460,7 @@ function PeriodSwitch({ value, onChange }: { value: ReplayPeriod; onChange: (k: 
           role="tab"
           aria-selected={p.key === value}
           onClick={() => onChange(p.key)}
-          className={p.key === value ? "text-black" : "text-ink-dim hover:text-ink-hi"}
+          className={p.key === value ? "text-on-primary" : "text-ink-dim hover:text-ink-hi"}
         >
           {p.label}
         </button>
@@ -496,7 +496,7 @@ function Hero({
         <div className="rp-words">
           <div className="rp-eyebrow">Minutes listened</div>
           <div className="rp-minutes font-display">{minutes.toLocaleString()}</div>
-          <p className="mt-4 text-[15px] text-white/85">
+          <p className="mt-4 text-[15px] text-ink-hi/85">
             {data.plays.toLocaleString()} {data.plays === 1 ? "play" : "plays"} · {run.active} {run.active === 1 ? "day" : "days"} of listening
           </p>
           <div className="mt-7 flex gap-2.5">
@@ -575,8 +575,8 @@ function LinerNotes({
           <div className="mt-auto flex items-center gap-4 pt-5">
             <Artwork src={photo} className="w-[108px] h-[108px] shrink-0 shadow-float" rounded="rounded-full" iconClassName="w-6 h-6" alt="" />
             <div className="min-w-0">
-              <FitText lines={2} text={artist.name} className="font-display text-[24px] font-extrabold tracking-[-0.02em] text-white leading-[1.2]" />
-              <div className="text-[13.5px] text-white/75 mt-1.5">
+              <FitText lines={2} text={artist.name} className="font-display text-[24px] font-extrabold tracking-[-0.02em] text-ink-hi leading-[1.2]" />
+              <div className="text-[13.5px] text-ink-hi/75 mt-1.5">
                 {fmtHours(artist.ms)} · {artist.plays.toLocaleString()} {artist.plays === 1 ? "play" : "plays"}
               </div>
             </div>
@@ -586,8 +586,8 @@ function LinerNotes({
       {hour !== null && (
         <div className="rp-card animate-slide-up" style={{ "--c": skyAt(hour), animationDelay: "120ms" } as CSSProperties}>
           <div className="rp-eyebrow">Your hour</div>
-          <div className="font-display text-[30px] font-extrabold tracking-[-0.02em] text-white mt-3 leading-none">{hourLabel(hour)}</div>
-          <div className="text-[13.5px] text-white/75 mt-2">
+          <div className="font-display text-[30px] font-extrabold tracking-[-0.02em] text-ink-hi mt-3 leading-none">{hourLabel(hour)}</div>
+          <div className="text-[13.5px] text-ink-hi/75 mt-2">
             {Math.max(1, Math.round((data.hours[hour] / Math.max(1, total)) * 100))}% of all your listening
           </div>
           <DayCurve hours={data.hours} peak={hour} />
@@ -644,7 +644,7 @@ function DayCurve({ hours, peak }: { hours: number[]; peak: number }) {
         <span className="rp-curve-drop" style={at} />
         <span className="rp-curve-pin" style={at} />
       </div>
-      <div className="relative mt-2 h-4 text-[11px] text-white/55 tabular-nums">
+      <div className="relative mt-2 h-4 text-[11px] text-ink-hi/55 tabular-nums">
         {[0, 6, 12, 18].map((h) => (
           <span key={h} className="absolute top-0 -translate-x-1/2 whitespace-nowrap first:translate-x-0" style={{ left: h ? `${((h + 0.5) / 24) * 100}%` : 0 }}>
             {hourLabel(h)}
@@ -741,7 +741,7 @@ function TopArtists({
                 />
                 <span
                   className={`absolute left-0 top-0 grid h-9 min-w-9 place-items-center rounded-full px-2 font-display text-[15px] font-extrabold shadow-elev ${
-                    i === 0 ? "bg-white text-black" : "bg-[#1c1c1f] text-ink-hi"
+                    i === 0 ? "bg-ink-hi text-black" : "bg-[#1c1c1f] text-ink-hi"
                   }`}
                 >
                   {i + 1}

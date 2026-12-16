@@ -96,6 +96,11 @@ async function handOver(intro: HTMLElement, reduce: boolean): Promise<void> {
   // Only the flying logo shows until it lands on the app's own. Visibility, as onboarding's fade-in holds its opacity.
   target.style.visibility = "hidden";
   mark.style.transformOrigin = word.style.transformOrigin = "0 0";
+  // The intro is always dark with white lettering; on the light theme the app's own logo is dark, so the flying
+  // logo and wordmark turn dark as they land.
+  if (document.documentElement.getAttribute("data-theme") === "light") {
+    for (const el of [mark, word]) el.animate({ filter: ["invert(0)", "invert(1)"] }, GLIDE);
+  }
   const glide = mark.animate({ transform: ["none", flight(m, centre(m), centre(to), to.height / m.height)] }, GLIDE);
   word.animate({ transform: ["none", flight(w, { x: w.left, y: w.top + w.height / 2 }, { x: tw.left, y: tw.top + tw.height / 2 }, tw.height / w.height)] }, GLIDE);
   // The dark ground fades by opacity on its own layer, so nothing is redrawn while the logo flies.

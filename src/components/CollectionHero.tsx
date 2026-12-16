@@ -19,7 +19,7 @@ const TITLE_SIZE = ["text-[clamp(44px,5vw,76px)]", "text-[clamp(36px,3.8vw,56px)
 
 /** The Play pill on a collection header; the round buttons beside it are PlaylistHero's HERO_ROUND. */
 export const HERO_PLAY =
-  "inline-flex items-center gap-2 h-12 pl-5 pr-6 rounded-full bg-white text-black text-[15px] font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:scale-[1.03] active:scale-[0.98] transition-transform disabled:opacity-40 disabled:hover:scale-100";
+  "inline-flex items-center gap-2 h-12 pl-5 pr-6 rounded-full bg-ink-hi text-on-primary text-[15px] font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:scale-[1.03] active:scale-[0.98] transition-transform disabled:opacity-40 disabled:hover:scale-100";
 
 export function CollectionHero({
   icon: Icon,
@@ -75,21 +75,21 @@ export function CollectionHero({
       {light && <div aria-hidden className="collection-light" style={{ "--collection-light": light } as CSSProperties} />}
       <div aria-hidden className="cover-glow-grain" />
       <div className="collection-hero-text relative px-10 pt-[184px] pb-8">
-        <div className="flex items-center gap-2 text-[13px] font-semibold text-white/80">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-hi/80">
           {mark ??
             (Icon && (
-              <span className="w-6 h-6 rounded-full bg-white/[0.14] grid place-items-center">
+              <span className="w-6 h-6 rounded-full bg-ink-hi/[0.14] grid place-items-center">
                 <Icon className="w-3.5 h-3.5" />
               </span>
             ))}
           {kind}
         </div>
         <h1
-          className={`mt-2 font-display ${TITLE_SIZE[titleStep(title)]} font-extrabold leading-[0.98] tracking-[-0.045em] text-white break-words max-w-[18ch]`}
+          className={`mt-2 font-display ${TITLE_SIZE[titleStep(title)]} font-extrabold leading-[0.98] tracking-[-0.045em] text-ink-hi break-words max-w-[18ch]`}
         >
           {title}
         </h1>
-        <div className="mt-3 text-[14.5px] text-white/75">{facts}</div>
+        <div className="mt-3 text-[14.5px] text-ink-hi/75">{facts}</div>
         <div className="mt-6 flex items-center gap-2.5">{children}</div>
       </div>
     </header>

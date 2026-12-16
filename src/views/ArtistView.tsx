@@ -266,7 +266,7 @@ export function ArtistView({ artistId }: { artistId: string }) {
 
         <div className="relative flex flex-col items-center text-center px-8 pt-[300px] pb-2">
           <h1
-            className={`font-display ${["text-[40px]", "text-[32px]", "text-[26px]"][titleStep(artist.name)]} leading-[1.1] font-extrabold tracking-[-0.03em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] break-words max-w-3xl`}
+            className={`font-display ${["text-[40px]", "text-[32px]", "text-[26px]"][titleStep(artist.name)]} leading-[1.1] font-extrabold tracking-[-0.03em] text-ink-hi drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] break-words max-w-3xl`}
           >
             {artist.name}
           </h1>
@@ -274,13 +274,13 @@ export function ArtistView({ artistId }: { artistId: string }) {
           {(subscriberCount || monthlyListeners) && (
             <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
               {subscriberCount && (
-                <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-black/45 border border-white/10 text-[12px] font-medium text-white/85 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-base/55 border border-ink-hi/10 text-[12px] font-medium text-ink-hi/85 backdrop-blur-sm">
                   <User className="w-3.5 h-3.5" />
                   {subscriberCount.split(" ")[0]} subscribers
                 </span>
               )}
               {monthlyListeners && (
-                <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-black/45 border border-white/10 text-[12px] font-medium text-white/85 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-base/55 border border-ink-hi/10 text-[12px] font-medium text-ink-hi/85 backdrop-blur-sm">
                   <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                     <path d="M4 10v4M9 6v12M14 9v6M19 4v16" strokeLinecap="round" />
                   </svg>
@@ -298,14 +298,14 @@ export function ArtistView({ artistId }: { artistId: string }) {
               disabled={!top.length}
               title="Shuffle"
               aria-label="Shuffle"
-              className="w-11 h-11 grid place-items-center rounded-full bg-black/45 border border-white/10 text-white backdrop-blur-sm hover:bg-black/60 transition-all active:scale-[0.98] disabled:opacity-40"
+              className="w-11 h-11 grid place-items-center rounded-full bg-base/55 border border-ink-hi/10 text-ink-hi backdrop-blur-sm hover:bg-base/70 transition-all active:scale-[0.98] disabled:opacity-40"
             >
               <Shuffle className="w-[18px] h-[18px]" />
             </button>
             <button
               onClick={() => top.length && playQueue(top, 0, artistId)}
               disabled={!top.length}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-black/45 border border-white/10 text-[14.5px] font-semibold text-white backdrop-blur-sm hover:bg-black/60 transition-all active:scale-[0.98] disabled:opacity-40"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-base/55 border border-ink-hi/10 text-[14.5px] font-semibold text-ink-hi backdrop-blur-sm hover:bg-base/70 transition-all active:scale-[0.98] disabled:opacity-40"
             >
               <Play className="w-[18px] h-[18px] fill-current" />
               Play
@@ -314,7 +314,7 @@ export function ArtistView({ artistId }: { artistId: string }) {
               onClick={(e) => openMore(e.clientX, e.clientY)}
               title="More options"
               aria-label="More options"
-              className="w-11 h-11 grid place-items-center rounded-full bg-black/45 border border-white/10 text-white backdrop-blur-sm hover:bg-black/60 transition-all active:scale-[0.98]"
+              className="w-11 h-11 grid place-items-center rounded-full bg-base/55 border border-ink-hi/10 text-ink-hi backdrop-blur-sm hover:bg-base/70 transition-all active:scale-[0.98]"
             >
               <MoreHorizontal className="w-[18px] h-[18px]" />
             </button>

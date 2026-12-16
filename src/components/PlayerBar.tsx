@@ -121,7 +121,7 @@ export function PlayerBar() {
   const toggleNowPlaying = useUI((s) => s.toggleNowPlaying);
 
   return (
-    <footer className="shrink-0 z-30 bg-black px-2">
+    <footer className="shrink-0 z-30 bg-base px-2">
       <div
         className="h-[96px] grid grid-cols-[3fr_4fr_3fr] items-center"
         role="contentinfo"
@@ -134,7 +134,7 @@ export function PlayerBar() {
             {...(track ? coverDrag.props : {})}
             title="Now playing view — drag to a playlist to add this song"
             aria-label="Now playing view"
-            className={`h-14 w-14 shrink-0 overflow-hidden rounded-[4px] bg-[#282828] focus:outline-none ${
+            className={`h-14 w-14 shrink-0 overflow-hidden rounded-[4px] bg-panel focus:outline-none ${
               track && coverDrag.dragging ? "opacity-50" : ""
             }`}
           >
@@ -153,10 +153,10 @@ export function PlayerBar() {
           </button>
           <div className="ml-2.5 min-w-0">
             <button onClick={toggleNowPlaying} className="block w-full text-left animate-meta-in" key={track ? `meta-${track.id}` : "meta-none"}>
-              <span className="block min-w-0 px-1.5 -mx-1.5 text-[14px] leading-[19px] text-white hover:underline">
+              <span className="block min-w-0 px-1.5 -mx-1.5 text-[14px] leading-[19px] text-ink-hi hover:underline">
                 <FitText mode="auto" text={track ? shortTitle(track.title) : "Nothing playing"} full={track?.title} />
               </span>
-              <span className="block min-w-0 px-1.5 -mx-1.5 text-[12px] leading-[17px] text-[#b3b3b3] hover:underline">
+              <span className="block min-w-0 px-1.5 -mx-1.5 text-[12px] leading-[17px] text-ink-dim hover:underline">
                 <FitText mode="auto" text={track ? track.artist : "Search for something to play"} />
               </span>
             </button>
@@ -179,7 +179,7 @@ export function PlayerBar() {
               title="Add to playlist"
               aria-label="Add to playlist"
               aria-haspopup="menu"
-              className="ml-4 flex h-8 w-4 shrink-0 items-center justify-center text-[#b3b3b3] transition-all hover:scale-105 hover:text-white active:scale-95"
+              className="ml-4 flex h-8 w-4 shrink-0 items-center justify-center text-ink-dim transition-all hover:scale-105 hover:text-ink-hi active:scale-95"
             >
               {/* Spotify's model: the glyph reflects Liked state, the click
                   always opens the add-to-playlist picker. */}

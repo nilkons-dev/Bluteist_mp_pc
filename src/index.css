@@ -48,6 +48,124 @@
   /* Selection pill / active-row tint — the same primary @ 0.14 used by
      FloatingBottomBar.kt:234 and Common.kt:452. */
   --selected-tint-alpha: 0.14;
+  /* Theme helpers. --fg is the ink colour of hairlines and tints (white on dark, black on light); --hl the
+     glass highlight (white in both); --glass-tint / --strong-bg / --menu-bg / --toast-* the glass and menu
+     sheets; --sh scales the heavy drop shadows (lighter on a light canvas). */
+  --fg: 255 255 255;
+  --hl: 255 255 255;
+  --glass-tint: 18 18 18;
+  --strong-bg: 17 17 19;
+  --menu-bg: 24 24 27;
+  --toast-a: 54 54 58;
+  --toast-b: 20 20 22;
+  --danger-ink: 255 133 137;
+  --sh: 1;
+}
+
+/* ---------- light theme ----------
+   Applied as data-theme="light" on <html> (lib/theme.ts; public/theme-boot.js before first paint). The whole shell
+   is variable-driven, so this block is all it takes: a soft grey canvas, white panels, near-black ink. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --accent: 24 24 27;
+  --base: 236 236 240;
+  --surface: 255 255 255;
+  --panel: 244 244 247;
+  --elevated: 255 255 255;
+  --primary: 20 20 22;
+  --on-primary: 255 255 255;
+  --ink-hi: 10 10 12;
+  --ink: 24 24 27;
+  --ink-dim: 100 100 108;
+  --ink-faint: 66 66 74;
+  --ink-ghost: 66 66 74;
+  --surface-base: #ececf0;
+  --page-bg: 255 255 255;
+  --page-wash: 255 255 255;
+  --page-elevated: 244 244 247;
+  --page-accent: 24 24 27;
+  --page-on: 10 10 12;
+  --page-on-variant: 100 100 108;
+  --page-divider: 0 0 0;
+  --ambient-0: 150 150 160;
+  --ambient-1: 190 190 200;
+  --hairline: 0 0 0;
+  --hairline-alpha: 0.10;
+  --hairline-strong-alpha: 0.16;
+  --fg: 0 0 0;
+  --glass-tint: 255 255 255;
+  --strong-bg: 252 252 254;
+  --menu-bg: 255 255 255;
+  --toast-a: 255 255 255;
+  --toast-b: 244 244 247;
+  --danger-ink: 200 36 48;
+  --sh: 0.32;
+}
+:root[data-theme="light"] ::selection {
+  color: #000;
+}
+
+/* ---------- dark islands ----------
+   Surfaces that are dark by design in either theme (artwork-tinted pages, the full-screen player, lyrics, the
+   onboarding stage, record cards): they put the dark values back for everything inside them, so white text and
+   hairlines on them keep working. */
+:root[data-theme="light"] .dark-island,
+:root[data-theme="light"] .page-tint,
+:root[data-theme="light"] main:has(.page-tint),
+:root[data-theme="light"] .xc-card,
+:root[data-theme="light"] .tt,
+:root[data-theme="light"] .rp-hero,
+:root[data-theme="light"] .rp-card,
+:root[data-theme="light"] .rp-counts,
+:root[data-theme="light"] .rp-days,
+:root[data-theme="light"] .rp-share,
+:root[data-theme="light"] .rp-share-preview {
+  color-scheme: dark;
+  /* Primary is pure white in dark theme: the shell is monochrome
+     and artwork tinting is the only colour the app ever introduces. */
+  --accent: 255 255 255;
+  /* Semantic surfaces + ink as variables (single dark theme). */
+  --base: 0 0 0;
+  --surface: 13 13 15;
+  --panel: 28 28 30;
+  --elevated: 44 44 46;
+  --primary: 255 255 255;
+  --on-primary: 0 0 0;
+  --ink-hi: 255 255 255;
+  --ink: 255 255 255;
+  --ink-dim: 142 142 147;
+  --ink-faint: 255 255 255;
+  --ink-ghost: 255 255 255;
+  /* artwork-derived ambience (R G B) — set from the current track's artwork.
+     The fallback is a neutral grey, never a brand hue, so an unread sleeve
+     leaves the canvas black rather than tinting it. */
+  --surface-base: #000000;
+  /* Per-page ArtworkPalette — set by lib/palette.ts on the content host.
+     The shell stays monochrome; these are how album/playlist/artist pages
+     (and the NowPlaying overlay) inherit the artwork's own colours. */
+  /* Hairlines, taken straight from LiquidGlass.kt:76-77 (white @ 0.10 for
+     glass edges) and Common.kt:80 (white @ 0.15 for artwork borders). */
+  /* Selection pill / active-row tint — the same primary @ 0.14 used by
+     FloatingBottomBar.kt:234 and Common.kt:452. */
+  /* Theme helpers. --fg is the ink colour of hairlines and tints (white on dark, black on light); --hl the
+     glass highlight (white in both); --glass-tint / --strong-bg / --menu-bg / --toast-* the glass and menu
+     sheets; --sh scales the heavy drop shadows (lighter on a light canvas). */
+  --fg: 255 255 255;
+  --hl: 255 255 255;
+  --glass-tint: 18 18 18;
+  --strong-bg: 17 17 19;
+  --menu-bg: 24 24 27;
+  --toast-a: 54 54 58;
+  --toast-b: 20 20 22;
+  --danger-ink: 255 133 137;
+  --sh: 1;
+  --accent: 255 255 255;
+  --hairline: 255 255 255;
+  --page-on: 255 255 255;
+}
+/* An album, artist or playlist page wears its cover's deep colour over the whole panel, in either theme. */
+:root[data-theme="light"] main:has(.page-tint) {
+  background-color: rgb(13 13 15);
 }
 
 html,
@@ -94,12 +212,12 @@ body {
    white line, and the 24px drop the rest of the shadow stack expects. */
 .glass {
   background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015) 55%),
-    rgba(18, 18, 18, 0.40);
-  border: 0.5px solid rgba(255, 255, 255, 0.10);
+    linear-gradient(165deg, rgb(var(--fg) / 0.045), rgb(var(--fg) / 0.015) 55%),
+    rgb(var(--glass-tint) / 0.40);
+  border: 0.5px solid rgb(var(--fg) / 0.10);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.5), 0 4px 24px rgba(0, 0, 0, 0.10);
+  box-shadow: inset 0 0.5px 0 rgb(var(--hl) / 0.5), 0 4px 24px rgba(0, 0, 0, calc(0.10 * var(--sh)));
 }
 
 /* Popovers, menus, dialogs — the same glass family as the sidebar/right
@@ -113,12 +231,12 @@ body {
    ~2% — far under perception — so nothing underneath is ever readable. */
 .glass-strong {
   background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015) 55%),
-    rgba(17, 17, 19, 0.98);
-  border: 0.5px solid rgba(255, 255, 255, 0.10);
+    linear-gradient(165deg, rgb(var(--fg) / 0.045), rgb(var(--fg) / 0.015) 55%),
+    rgb(var(--strong-bg) / 0.98);
+  border: 0.5px solid rgb(var(--fg) / 0.10);
   backdrop-filter: blur(28px) saturate(150%);
   -webkit-backdrop-filter: blur(28px) saturate(150%);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.32), 0 24px 64px -16px rgba(0, 0, 0, 0.75);
+  box-shadow: inset 0 0.5px 0 rgb(var(--hl) / 0.32), 0 24px 64px -16px rgba(0, 0, 0, calc(0.75 * var(--sh)));
 }
 
 /* The search-bar dropdowns live inside the top bar's chrome-glass, whose own
@@ -129,10 +247,10 @@ body {
    on top, so they match the floating menus without any transparency. */
 .glass-strong-solid {
   background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015) 55%),
+    linear-gradient(165deg, rgb(var(--fg) / 0.045), rgb(var(--fg) / 0.015) 55%),
     rgb(var(--panel));
-  border: 0.5px solid rgba(255, 255, 255, 0.10);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.32), 0 24px 64px -16px rgba(0, 0, 0, 0.75);
+  border: 0.5px solid rgb(var(--fg) / 0.10);
+  box-shadow: inset 0 0.5px 0 rgb(var(--hl) / 0.32), 0 24px 64px -16px rgba(0, 0, 0, calc(0.75 * var(--sh)));
 }
 
 /* ---------- menus (components/ContextMenu, the Create menu, the search box's lists) ----------
@@ -146,17 +264,17 @@ body {
   padding: 6px;
   border-radius: 16px;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 72px),
-    rgb(24 24 27);
+    linear-gradient(180deg, rgb(var(--fg) / 0.035), rgb(var(--fg) / 0) 72px),
+    rgb(var(--menu-bg));
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.075),
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 22px 50px -14px rgb(0 0 0 / 0.78),
-    0 3px 10px rgb(0 0 0 / 0.35);
+    inset 0 0 0 1px rgb(var(--fg) / 0.075),
+    inset 0 1px 0 rgb(var(--hl) / 0.05),
+    0 22px 50px -14px rgb(0 0 0 / calc(0.78 * var(--sh))),
+    0 3px 10px rgb(0 0 0 / calc(0.35 * var(--sh)));
   color: rgb(var(--ink-hi));
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  scrollbar-color: rgb(var(--fg) / 0.18) transparent;
   transform-origin: var(--menu-origin, top left);
   animation: menu-open 170ms var(--menu-ease) both;
 }
@@ -191,7 +309,7 @@ body {
   right: 0;
   height: 0;
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.085);
+  background: rgb(var(--fg) / 0.085);
   opacity: 0;
   pointer-events: none;
   transition: transform 190ms var(--menu-ease), height 190ms var(--menu-ease), opacity 150ms ease, background-color 150ms ease;
@@ -264,12 +382,12 @@ body {
   place-items: center;
   border-radius: 10px;
   color: rgb(var(--ink-hi));
-  background: rgb(255 255 255 / 0.07);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  background: rgb(var(--fg) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.05);
   transition: background-color 150ms ease;
 }
 .menu-row.is-rich:is(:hover, :focus-visible) .menu-tile {
-  background: rgb(255 255 255 / 0.11);
+  background: rgb(var(--fg) / 0.11);
 }
 .menu-row.is-rich .menu-label {
   font-size: 14px;
@@ -296,7 +414,7 @@ body {
   opacity: 0.45;
 }
 .menu-row.is-danger {
-  color: #ff8589;
+  color: rgb(var(--danger-ink));
 }
 .menu-row.is-danger .menu-icon {
   opacity: 0.9;
@@ -304,7 +422,7 @@ body {
 .menu-sep {
   height: 1px;
   margin: 6px 10px;
-  background: rgb(255 255 255 / 0.07);
+  background: rgb(var(--fg) / 0.07);
 }
 .menu-caption {
   padding: 9px 12px 5px;
@@ -365,34 +483,34 @@ body {
    (sidebar pills, the player bar). Highlight + hairline follow the curve. */
 .glass-pill {
   background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015) 55%),
-    rgba(18, 18, 18, 0.40);
-  border: 0.5px solid rgba(255, 255, 255, 0.10);
+    linear-gradient(165deg, rgb(var(--fg) / 0.045), rgb(var(--fg) / 0.015) 55%),
+    rgb(var(--glass-tint) / 0.40);
+  border: 0.5px solid rgb(var(--fg) / 0.10);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.5), 0 4px 18px rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0.5px 0 rgb(var(--hl) / 0.5), 0 4px 18px rgba(0, 0, 0, calc(0.18 * var(--sh)));
 }
 
 /* Player bar — glass with a faint artwork tint at the top edge. */
 .player-glass {
   background:
     linear-gradient(180deg, rgb(var(--ambient-0) / 0.04), rgb(var(--ambient-1) / 0.015) 55%, transparent),
-    rgba(0, 0, 0, 0.86);
+    rgb(var(--base) / 0.86);
   backdrop-filter: blur(28px) saturate(155%);
   -webkit-backdrop-filter: blur(28px) saturate(155%);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0.5px 0 rgb(var(--hl) / 0.10);
 }
 
 /* Top bar chrome — pure dark glass, no artwork bleed. */
 .chrome-glass {
-  background: rgba(0, 0, 0, 0.72);
+  background: rgb(var(--base) / 0.72);
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 
 /* iOS 26-style fade under the top bar: content dissolves into chrome */
 .top-fade {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.55) 45%, transparent);
+  background: linear-gradient(180deg, rgb(var(--base) / 0.92), rgb(var(--base) / 0.55) 45%, transparent);
 }
 
 /* Page tint — an album, playlist or artist page wearing its cover's colours.
@@ -580,13 +698,13 @@ body.bytune-dragging * {
   height: 0;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgb(var(--fg) / 0.08);
   border-radius: 8px;
   border: 3px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.18);
+  background-color: rgb(var(--fg) / 0.18);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -600,13 +718,13 @@ body.bytune-dragging * {
   height: 8px;
 }
 .shelf-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--fg) / 0.05);
   background-clip: content-box;
   transition: background-color 0.2s ease;
 }
 .shelf-scroll:hover::-webkit-scrollbar-thumb,
 .shelf-scroll:focus-within::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: rgb(var(--fg) / 0.16);
 }
 
 .shelf-scroll {
@@ -623,13 +741,13 @@ body.bytune-dragging * {
   width: 14px;
 }
 .scroll-host::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgb(var(--fg) / 0.12);
   border: 5px solid transparent;
   border-radius: 999px;
   background-clip: content-box;
 }
 .scroll-host::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: rgb(var(--fg) / 0.22);
 }
 .scroll-host::-webkit-scrollbar-track,
 .scroll-host::-webkit-scrollbar-corner {
@@ -670,13 +788,13 @@ body.bytune-dragging * {
   position: absolute;
   inset: 5px;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgb(var(--fg) / 0.12);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
   transition: background-color 150ms ease;
 }
 .panel-scrollbar-thumb:hover::before,
 .panel-scrollbar-thumb[data-dragging]::before {
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: rgb(var(--fg) / 0.22);
 }
 
 /* ---------- collection pages (CollectionHero, CoverStack, the lit song list) ----------
@@ -722,7 +840,7 @@ body.bytune-dragging * {
   height: 136px;
   margin-right: 14px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.05) center / cover no-repeat;
+  background: rgb(var(--fg) / 0.05) center / cover no-repeat;
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
 }
 @keyframes cover-wall-drift {
@@ -735,6 +853,18 @@ body.bytune-dragging * {
   from { transform: rotate(-7deg) translateY(0); filter: brightness(0.6) saturate(1.15); }
   to { transform: rotate(-7deg) translateY(130px); filter: brightness(0.3) saturate(0.9); }
 }
+/* Light theme: a bright wall instead of a dimmed one, and the text's side washed with the panel's own white. */
+:root[data-theme="light"] .cover-wall {
+  filter: brightness(1.04) saturate(1.1);
+  animation-name: cover-wall-sink-light;
+}
+@keyframes cover-wall-sink-light {
+  from { transform: rotate(-7deg) translateY(0); filter: brightness(1.04) saturate(1.1); }
+  to { transform: rotate(-7deg) translateY(130px); filter: brightness(1.15) saturate(0.9); }
+}
+:root[data-theme="light"] .cover-wall-tile {
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+}
 /* Darker on the text's side, and the foot melting into the panel. */
 .cover-wall-shade {
   position: absolute;
@@ -742,7 +872,7 @@ body.bytune-dragging * {
   z-index: -1;
   background:
     linear-gradient(to top, rgb(var(--surface)) 0%, rgb(var(--surface) / 0.9) 16%, rgb(var(--surface) / 0.4) 48%, rgb(var(--surface) / 0.08) 100%),
-    radial-gradient(110% 95% at 0% 100%, rgb(0 0 0 / 0.55), transparent 62%);
+    radial-gradient(110% 95% at 0% 100%, rgb(var(--surface) / 0.55), transparent 62%);
 }
 .collection-hero .cover-glow-grain {
   z-index: -1;
@@ -795,7 +925,7 @@ body.bytune-dragging * {
   inset: 13%;
   border-radius: 12px;
   background: rgb(var(--panel)) center / cover no-repeat;
-  box-shadow: 0 14px 34px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(var(--fg) / 0.06);
   transition: transform 460ms var(--ease-enter);
 }
 .stack-sleeve.s1 { transform: rotate(-7deg) translateX(-9%); }
@@ -874,12 +1004,12 @@ body.bytune-dragging * {
   position: absolute;
   inset: 13%;
   border-radius: 12px;
-  border: 1.5px dashed rgb(255 255 255 / 0.18);
+  border: 1.5px dashed rgb(var(--fg) / 0.18);
   transition: border-color 200ms ease, background-color 200ms ease;
 }
 .stack-add:hover .stack-art::before {
-  border-color: rgb(255 255 255 / 0.4);
-  background: rgb(255 255 255 / 0.03);
+  border-color: rgb(var(--fg) / 0.4);
+  background: rgb(var(--fg) / 0.03);
 }
 
 /* Downloads: a song's cover fills with its colour from the bottom as it comes in. Until it's
@@ -958,10 +1088,10 @@ body.bytune-dragging * {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(var(--fg) / 0.12);
 }
 .tl-playing::before {
-  background: rgb(255 255 255 / 0.07);
+  background: rgb(var(--fg) / 0.07);
 }
 .tl-row {
   position: relative;
@@ -987,9 +1117,9 @@ input[type="range"].slider {
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    #ffffff var(--fill, 0%),
-    rgba(255, 255, 255, 0.26) var(--fill, 0%),
-    rgba(255, 255, 255, 0.14) var(--buffered, var(--fill, 0%))
+    rgb(var(--ink-hi)) var(--fill, 0%),
+    rgb(var(--fg) / 0.26) var(--fill, 0%),
+    rgb(var(--fg) / 0.14) var(--buffered, var(--fill, 0%))
   );
   outline: none;
   cursor: pointer;
@@ -1014,8 +1144,8 @@ input[type="range"].slider.slider-bar::-webkit-slider-runnable-track {
   border-radius: 2px;
   background: linear-gradient(
     to right,
-    #ffffff var(--fill, 0%),
-    rgba(255, 255, 255, 0.3) var(--fill, 0%)
+    rgb(var(--ink-hi)) var(--fill, 0%),
+    rgb(var(--fg) / 0.3) var(--fill, 0%)
   );
 }
 input[type="range"].slider.slider-thin::-webkit-slider-thumb,
@@ -1026,7 +1156,7 @@ input[type="range"].slider.slider-bar::-webkit-slider-thumb {
   height: 12px;
   margin-top: -4px;
   border-radius: 50%;
-  background: #ffffff;
+  background: rgb(var(--ink-hi));
   box-shadow: none;
   opacity: 0;
   transform: scale(0.5);
@@ -1047,8 +1177,8 @@ input[type="range"].slider::-webkit-slider-thumb {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(255, 255, 255, 0.06);
+  background: rgb(var(--ink-hi));
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55), 0 0 0 4px rgb(var(--fg) / 0.06);
   opacity: 0;
   transform: scale(0.85);
   transition: opacity 0.15s ease, transform 0.15s ease;
@@ -1179,8 +1309,8 @@ input[type="range"].slider.mp-slider::-webkit-slider-runnable-track {
   border-radius: 2px;
   background: linear-gradient(
     to right,
-    #ffffff var(--fill, 0%),
-    rgba(255, 255, 255, 0.22) var(--fill, 0%)
+    rgb(var(--ink-hi)) var(--fill, 0%),
+    rgb(var(--fg) / 0.22) var(--fill, 0%)
   );
 }
 input[type="range"].slider.mp-slider::-webkit-slider-thumb {
@@ -1190,7 +1320,7 @@ input[type="range"].slider.mp-slider::-webkit-slider-thumb {
   height: 10px;
   margin-top: -3.5px;
   border-radius: 50%;
-  background: #ffffff;
+  background: rgb(var(--ink-hi));
   box-shadow: none;
   opacity: 0;
   transform: scale(0.5);
@@ -1231,9 +1361,9 @@ input[type="range"].slider.mp-slider:active::-webkit-slider-thumb {
   border-radius: 10px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.045) 25%,
-    rgba(255, 255, 255, 0.085) 37%,
-    rgba(255, 255, 255, 0.045) 63%
+    rgb(var(--fg) / 0.045) 25%,
+    rgb(var(--fg) / 0.085) 37%,
+    rgb(var(--fg) / 0.045) 63%
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
@@ -1243,7 +1373,7 @@ input[type="range"].slider.mp-slider:active::-webkit-slider-thumb {
    A 1px white @ 15% edge on every artwork tile so light-edged covers
    don't dissolve into the black canvas. */
 .art-hairline {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.15);
 }
 
 /* ---------- beacon toasts ----------
@@ -1252,15 +1382,15 @@ input[type="range"].slider.mp-slider:active::-webkit-slider-thumb {
    ambience glow behind them. */
 .toast-beacon {
   background:
-    linear-gradient(165deg, rgba(54, 54, 58, 0.98), rgba(20, 20, 22, 0.98));
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
+    linear-gradient(165deg, rgb(var(--toast-a) / 0.98), rgb(var(--toast-b) / 0.98));
+  border: 0.5px solid rgb(var(--fg) / 0.14);
   backdrop-filter: blur(30px) saturate(160%);
   -webkit-backdrop-filter: blur(30px) saturate(160%);
   box-shadow:
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.30),
-    inset 0 -0.5px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0.5px 0 rgb(var(--hl) / 0.30),
+    inset 0 -0.5px 0 rgb(var(--fg) / 0.05),
     0 2px 8px rgba(0, 0, 0, 0.35),
-    0 24px 56px -12px rgba(0, 0, 0, 0.85);
+    0 24px 56px -12px rgba(0, 0, 0, calc(0.85 * var(--sh)));
 }
 
 /* Arrival: falls from under the top bar with a blur that resolves and a
@@ -1463,16 +1593,16 @@ html.reduce-blur .glass,
 html.reduce-blur .glass-strong,
 html.reduce-blur .glass-pill,
 html.reduce-blur .toast-beacon {
-  background: #121212;
+  background: rgb(var(--glass-tint));
 }
 html.reduce-blur .player-glass,
 html.reduce-blur .chrome-glass {
-  background: rgba(0, 0, 0, 0.92);
+  background: rgb(var(--base) / 0.92);
 }
 html.reduce-blur .top-fade {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.92), transparent);
+  background: linear-gradient(180deg, rgb(var(--base) / 0.92), transparent);
 }
 
 /* ---------- liquid glass off ----------
@@ -1926,7 +2056,7 @@ html.noglass .chrome-glass {
 }
 .st-row.is-danger .st-row-icon {
   background: rgb(229 72 77 / 0.12);
-  color: #ff8589;
+  color: rgb(var(--danger-ink));
 }
 .st-badge {
   flex: none;
@@ -2018,12 +2148,12 @@ html.noglass .chrome-glass {
   cursor: not-allowed;
 }
 .st-btn.is-primary {
-  color: #000;
+  color: rgb(var(--on-primary));
   background: rgb(var(--ink-hi));
   box-shadow: none;
 }
 .st-btn.is-danger {
-  color: #ff8589;
+  color: rgb(var(--danger-ink));
   background: transparent;
   box-shadow: inset 0 0 0 1px rgb(229 72 77 / 0.35);
 }
@@ -2131,10 +2261,10 @@ html.noglass .chrome-glass {
   border-radius: 2px;
   background: linear-gradient(
     to right,
-    rgb(255 255 255 / 0.14) var(--from, 0%),
-    #fff var(--from, 0%),
-    #fff var(--fill, 0%),
-    rgb(255 255 255 / 0.14) var(--fill, 0%)
+    rgb(var(--fg) / 0.14) var(--from, 0%),
+    rgb(var(--ink-hi)) var(--from, 0%),
+    rgb(var(--ink-hi)) var(--fill, 0%),
+    rgb(var(--fg) / 0.14) var(--fill, 0%)
   );
 }
 .st-range input[type="range"].slider::-webkit-slider-thumb {
@@ -2146,7 +2276,7 @@ html.noglass .chrome-glass {
 }
 .st-range input[type="range"].slider:not(:disabled):active::-webkit-slider-thumb {
   transform: scale(1.15);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4), 0 0 0 6px rgb(255 255 255 / 0.12);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4), 0 0 0 6px rgb(var(--fg) / 0.12);
 }
 .st-range input[type="range"].slider:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4), 0 0 0 3px rgb(var(--ink-hi) / 0.72);
@@ -2239,7 +2369,7 @@ html.noglass .chrome-glass {
   height: 56px;
   margin-right: 10px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.05) center / cover no-repeat;
+  background: rgb(var(--fg) / 0.05) center / cover no-repeat;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.4);
 }
 .st-id-avatar {
@@ -2252,12 +2382,12 @@ html.noglass .chrome-glass {
   font-weight: 600;
   line-height: 1;
   color: rgb(0 0 0 / 0.85);
-  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.06), 0 10px 26px rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 0 4px rgb(var(--fg) / 0.06), 0 10px 26px rgb(0 0 0 / 0.4);
 }
 /* Where the words run onto the covers, a soft shadow keeps them reading. */
 .st-id-text {
   min-width: 0;
-  text-shadow: 0 1px 10px rgb(0 0 0 / 0.55);
+  text-shadow: 0 1px 10px rgb(var(--base) / 0.55);
 }
 .st-id-name {
   min-width: 0;
@@ -2316,12 +2446,12 @@ html.noglass .chrome-glass {
 }
 /* Over the covers, the buttons keep a dark ground so they always read. */
 .st-id .st-btn {
-  background: rgb(14 14 16 / 0.74);
+  background: rgb(var(--base) / 0.74);
   box-shadow: inset 0 0 0 1px rgb(var(--ink-hi) / 0.12);
 }
 @media (hover: hover) {
   .st-id .st-btn:hover:not(:disabled) {
-    background: rgb(38 38 42 / 0.86);
+    background: rgb(var(--panel) / 0.86);
   }
 }
 
@@ -2393,7 +2523,7 @@ html.noglass .chrome-glass {
   transition: background-color 0.16s var(--st-ease), color 0.16s var(--st-ease), transform 0.16s var(--st-ease);
 }
 .st-chip[aria-pressed="true"] {
-  color: #000;
+  color: rgb(var(--on-primary));
   background: rgb(var(--ink-hi));
   box-shadow: none;
 }
@@ -2559,10 +2689,10 @@ html.noglass .chrome-glass {
 }
 .st-eq:not(.is-off) .st-eq-band:active .st-eq-knob {
   --s: 1.18;
-  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.5), 0 0 0 9px rgb(255 255 255 / 0.1), 0 2px 8px rgb(0 0 0 / 0.5);
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.5), 0 0 0 9px rgb(var(--fg) / 0.1), 0 2px 8px rgb(0 0 0 / 0.5);
 }
 .st-eq-band input:focus-visible ~ .st-eq-knob {
-  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.5), 0 0 0 5px rgb(255 255 255 / 0.75);
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.5), 0 0 0 5px rgb(var(--fg) / 0.75);
 }
 /* The band's real slider: the whole rail, its height set in px by the view, invisible. Its 16px
    thumb travels exactly where the knob is drawn, so a drag moves the knob under the pointer. */
@@ -3907,8 +4037,8 @@ html.platform-mac .ob-headline {
   height: 72px;
   border-radius: 22px;
   color: rgb(var(--ink-hi) / 0.92);
-  background: radial-gradient(90% 90% at 30% 15%, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 70%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 34px rgb(0 0 0 / 0.35);
+  background: radial-gradient(90% 90% at 30% 15%, rgb(var(--fg) / 0.14), rgb(var(--fg) / 0.03) 70%);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.14), 0 14px 34px rgb(0 0 0 / calc(0.35 * var(--sh)));
 }
 .xp-section {
   display: flex;
@@ -3924,7 +4054,7 @@ html.platform-mac .ob-headline {
 .xp-section i {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.16), transparent);
+  background: linear-gradient(90deg, rgb(var(--fg) / 0.16), transparent);
 }
 .xp-section b {
   padding: 2px 9px;
@@ -3932,7 +4062,7 @@ html.platform-mac .ob-headline {
   font-size: 11px;
   letter-spacing: 0.04em;
   color: rgb(var(--ink-hi) / 0.6);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.14);
 }
 
 /* ---------- Explore cards ----------
@@ -4746,7 +4876,7 @@ html.reduce-motion .crate-sleeve {
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.04em;
-  background: linear-gradient(180deg, #fff 30%, rgb(255 255 255 / 0.62));
+  background: linear-gradient(180deg, rgb(var(--ink-hi)) 30%, rgb(var(--ink-hi) / 0.62));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -4762,7 +4892,7 @@ html.reduce-motion .crate-sleeve {
   padding: 4px;
   border-radius: 999px;
   background: rgb(var(--ink-hi) / 0.05);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg) / 0.1);
 }
 .rp-seg button {
   position: relative;
@@ -4781,8 +4911,8 @@ html.reduce-motion .crate-sleeve {
   bottom: 4px;
   left: 0;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
+  background: rgb(var(--ink-hi));
+  box-shadow: 0 6px 16px rgb(0 0 0 / calc(0.3 * var(--sh)));
   transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* Liner notes: two cards side by side, each in its own colours. */
@@ -5624,4 +5754,18 @@ html.is-bg *, html.is-bg *::before, html.is-bg *::after { animation-play-state: 
   text-underline-offset: 3px;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* The onboarding stage is a dark scene in either theme (its own black ground). */
+.ob-root {
+  background-color: #000;
+}
+
+/* The brand's logo and wordmark are drawn in white: on the light theme they turn dark (not inside a dark island). */
+:root[data-theme="light"] .brand-img {
+  filter: invert(1);
+}
+:root[data-theme="light"] .dark-island .brand-img,
+:root[data-theme="light"] .page-tint .brand-img {
+  filter: none;
 }

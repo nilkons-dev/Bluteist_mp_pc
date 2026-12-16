@@ -809,7 +809,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
             bookFx(e.currentTarget);
             navigate({ name: "library" });
           }}
-          className="flex items-center gap-2.5 text-[14px] font-semibold text-white tracking-[.01em]"
+          className="flex items-center gap-2.5 text-[14px] font-semibold text-ink-hi tracking-[.01em]"
           title="Your Library"
         >
           <span className="lb-head-ico"><BookGlyph /></span>

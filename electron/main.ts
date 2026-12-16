@@ -296,8 +296,24 @@ function applyTray(): void {
   if (tray && !tray.isDestroyed()) tray.setContextMenu(trayMenu());
 }
 
-// The window's own ground: what the page paints, and what shows before it does.
-const WINDOW_BG = "#0a0a0a";
+// The window's own ground: what the page paints, and what shows before it does. It follows the colour theme
+// (the page reports it: theme:set), so a light window never shows a dark edge while it resizes.
+const WINDOW_BG_DARK = "#0a0a0a";
+const WINDOW_BG_LIGHT = "#ececf0";
+let windowBg = WINDOW_BG_DARK;
+// True while the launch intro's acrylic glass is on (setGlass): the ground is then see-through, not windowBg.
+let glassOn = false;
+
+/** The page's colour theme changed (or was set at launch): the solid ground behind it follows. */
+function setWindowTheme(theme: unknown): void {
+  windowBg = theme === "light" ? WINDOW_BG_LIGHT : WINDOW_BG_DARK;
+  if (glassOn || !mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    mainWindow.setBackgroundColor(windowBg);
+  } catch (err) {
+    console.warn("[blutheist] window theme:", err);
+  }
+}
 
 // Windows 11 glass under the launch intro: the intro (index.html) opens over the blurred
 // desktop, then darkens into the app. Only while it plays: once it has (window:introDone, as the app is
@@ -306,13 +322,14 @@ const WINDOW_BG = "#0a0a0a";
 // glass back. Older Windows has no acrylic and opens dark.
 function setGlass(on: boolean): void {
   if (process.platform !== "win32" || !mainWindow || mainWindow.isDestroyed()) return;
+  glassOn = on;
   try {
     if (on) {
       mainWindow.setBackgroundColor("#00000000");
       mainWindow.setBackgroundMaterial("acrylic");
     } else {
       mainWindow.setBackgroundMaterial("none");
-      mainWindow.setBackgroundColor(WINDOW_BG);
+      mainWindow.setBackgroundColor(windowBg);
     }
   } catch (err) {
     console.warn("[blutheist] window glass:", err);
@@ -355,7 +372,7 @@ function createWindow(): void {
     minHeight: 640,
     ...(process.platform === "win32"
       ? { backgroundColor: "#00000000", backgroundMaterial: "acrylic" as const }
-      : { backgroundColor: WINDOW_BG }),
+      : { backgroundColor: windowBg }),
     title: "Blutheist",
     show: false,
     autoHideMenuBar: true,
@@ -895,6 +912,9 @@ function registerIpc(): void {
   // process and the GPU process step down to below-normal priority, so a game keeps the CPU. The page's own process and
   // Chromium's audio service stay as they are: they carry the song, and starving them would make it stutter.
   ipc.on("perf:setBackground", (_e, sleeping: unknown) => setBackgroundPriority(sleeping === true));
+  ipc.on("theme:set", (e, theme: unknown) => {
+    if (e.sender === mainWindow?.webContents) setWindowTheme(theme);
+  });
   ipc.on("window:introDone", (e) => {
     if (e.sender === mainWindow?.webContents) setGlass(false);
   });

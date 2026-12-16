@@ -369,7 +369,7 @@ export function LocalMusicView() {
           facts={
             <>
               {[facts.songs, `${lib.folders.length} folder${lib.folders.length === 1 ? "" : "s"}`, scannedLabel].filter(Boolean).join(" · ")}
-              {leftOut && <span className="block mt-1.5 text-[13px] text-white/55">{leftOut}</span>}
+              {leftOut && <span className="block mt-1.5 text-[13px] text-ink-hi/55">{leftOut}</span>}
             </>
           }
         >
@@ -512,16 +512,16 @@ export function LocalMusicView() {
             {facts.topArtist && (
               <>
                 {" · Top artist: "}
-                <span className="font-semibold text-white">{facts.topArtist.name}</span>
+                <span className="font-semibold text-ink-hi">{facts.topArtist.name}</span>
               </>
             )}
             {collectionPath && (
-              <span className="block mt-1.5 text-[13px] text-white/55 truncate max-w-[70ch]" title={collectionPath}>
+              <span className="block mt-1.5 text-[13px] text-ink-hi/55 truncate max-w-[70ch]" title={collectionPath}>
                 {collectionPath}
               </span>
             )}
             {openPath === OPENED && (
-              <span className="block mt-1.5 text-[13px] text-white/55">Songs you opened with Blutheist. The files stay where they are.</span>
+              <span className="block mt-1.5 text-[13px] text-ink-hi/55">Songs you opened with Blutheist. The files stay where they are.</span>
             )}
           </>
         }

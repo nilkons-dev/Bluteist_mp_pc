@@ -17,7 +17,7 @@ export function PlaylistThumb({ covers, size = 40, round = 6 }: { covers: string
   let body: React.ReactNode;
   if (n === 0) {
     body = (
-      <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", background: "rgba(255,255,255,.08)", color: "rgba(255,255,255,.55)" }}>
+      <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", background: "rgb(var(--fg) / .08)", color: "rgb(var(--fg) / .55)" }}>
         <SpCoverNote className="w-5 h-5" />
       </div>
     );

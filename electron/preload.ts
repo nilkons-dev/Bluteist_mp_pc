@@ -108,6 +108,8 @@ const api = {
   introDone: () => ipcRenderer.send("window:introDone"),
   /** Whether the trackpad moves content along with the fingers (null: can't tell). */
   naturalScrolling: (): Promise<boolean | null> => ipcRenderer.invoke("input:naturalScrolling"),
+  /** The colour theme the page now wears ("light" | "dark"): the window's own ground follows it (main.ts). */
+  setTheme: (theme: "light" | "dark") => ipcRenderer.send("theme:set", theme),
   setOverlayChrome: (visible: boolean) => ipcRenderer.invoke("window:setOverlayChrome", visible),
   setFullScreen: (fs: boolean) => ipcRenderer.invoke("window:setFullScreen", fs),
   onMaximizeChange: (cb: (maximized: boolean) => void): (() => void) => {

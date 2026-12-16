@@ -23,6 +23,7 @@ import { FileDropOverlay } from "./components/FileDropOverlay";
 import { LYRICS_NUDGE_STEP, useLyricsNudge } from "./lib/lyricsOffset";
 import { watchMenuCommands } from "./lib/menuCommands";
 import { watchUpdateNotice } from "./lib/updates";
+import { useTheme } from "./lib/theme";
 import { usePanelDrop } from "./lib/panelDrop";
 import { CoverGlow } from "./components/CoverGlow";
 import { PanelScrollbar } from "./components/PanelScrollbar";
@@ -247,8 +248,7 @@ function useAmbient(): void {
 }
 
 /**
- * Applies the appearance settings that act on the whole shell: theme,
- * reduced motion / blur and the liquid-glass recipe land as classes on
+ * Applies the appearance settings that act on the whole shell: reduced motion / blur and the liquid-glass recipe land as classes on
  * <html>, so every surface honours them without each component reading the
  * setting itself.
  */
@@ -445,6 +445,7 @@ export default function App() {
   useKeyboardShortcuts();
   useAmbient();
   useAppearance();
+  useTheme();
 
   // First run / reinstall gate — no shell is rendered until a mode is chosen.
   if (!session.loaded) return <div className="h-screen bg-canvas" />;

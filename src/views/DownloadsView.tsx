@@ -175,7 +175,7 @@ export function DownloadsView() {
         facts={
           <>
             {saved.length ? [facts.songs, facts.length].filter(Boolean).join(" · ") : "Nothing saved yet"}
-            {activeCount > 0 && <span className="text-white"> · {activeCount} on the way</span>}
+            {activeCount > 0 && <span className="text-ink-hi"> · {activeCount} on the way</span>}
             {failedCount > 0 && <span className="text-red-300"> · {failedCount} couldn't download</span>}
           </>
         }
