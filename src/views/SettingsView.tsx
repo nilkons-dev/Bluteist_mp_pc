@@ -29,6 +29,7 @@ import {
   Database,
   Download,
   Droplets,
+  Fish,
   ExternalLink,
   KeyRound,
   FileDown,
@@ -1221,6 +1222,12 @@ function DisplayPane() {
           title="Reduce animation"
           note="Cut crossfades and motion through the app"
           toggle={{ checked: s.reduceAnimation, onChange: s.setReduceAnimation }}
+        />
+        <Row
+          icon={Fish}
+          title="Search bar aquarium"
+          note="The water and the fish swimming in the search bar. Off keeps the string along its border, which still ripples when you click or type"
+          toggle={{ checked: s.searchAquarium, onChange: s.setSearchAquarium }}
         />
         <Row
           icon={Droplets}

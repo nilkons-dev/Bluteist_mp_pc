@@ -101,6 +101,8 @@ interface SettingsState {
   /** colour theme (this device's own: it never syncs, DEVICE_SETTINGS_FIELDS) */
   themeMode: ThemeMode;
   reduceAnimation: boolean;
+  /** the water and the fish in the search bar (on by default); the string along its border is always there */
+  searchAquarium: boolean;
   /** the sound under the launch animation */
   introSound: boolean;
   reduceDynamicBlur: boolean;
@@ -148,6 +150,7 @@ interface SettingsState {
   setMatchLanguage(language: MatchLanguage | ""): void;
   setThemeMode(v: ThemeMode): void;
   setReduceAnimation(v: boolean): void;
+  setSearchAquarium(v: boolean): void;
   setIntroSound(v: boolean): void;
   setReduceDynamicBlur(v: boolean): void;
   setLiquidGlass(v: boolean): void;
@@ -206,6 +209,7 @@ export const useSettings = create<SettingsState>()(
 
       themeMode: "system",
       reduceAnimation: false,
+      searchAquarium: true,
       introSound: true,
       reduceDynamicBlur: false,
       liquidGlass: true,
@@ -265,6 +269,7 @@ export const useSettings = create<SettingsState>()(
       setMatchLanguage: (matchLanguage) => set({ matchLanguage }),
       setThemeMode: (themeMode) => set({ themeMode: isThemeMode(themeMode) ? themeMode : "system" }),
       setReduceAnimation: (reduceAnimation) => set({ reduceAnimation }),
+      setSearchAquarium: (searchAquarium) => set({ searchAquarium: searchAquarium !== false }),
       setIntroSound: (introSound) => {
         // The launch animation runs before the app is up, so it reads this from localStorage (public/intro.js).
         try {

@@ -10,6 +10,8 @@
  *  - "Reduce animation" in Settings (the `reduce-motion` class on <html>) counts like the OS setting.
  * The results dropdown is the app's own (TopBar), so none of the demo list code came across.
  */
+import { useSettings } from "../stores/settings";
+
 export interface SearchFxRefs {
   field: HTMLElement;
   /** the string, drawn over the field */
@@ -34,6 +36,13 @@ export function mountSearchFx(refs: SearchFxRefs): () => void {
   const moTheme = new MutationObserver(() => kick());
   moTheme.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   let dead = false;
+  // The water and the fish are a setting (Settings → Display, on by default); the string along the border is not.
+  let aquaOn = useSettings.getState().searchAquarium !== false;
+  let aquaCleared = false;
+  const unsubAqua = useSettings.subscribe((st) => {
+    aquaOn = st.searchAquarium !== false;
+    if (aquaOn) aquaCleared = false;
+  });
   const offs = [];
   const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); offs.push(() => t.removeEventListener(ev, fn, o)); };
 const N=460, SCALE=N/180;
@@ -886,6 +895,11 @@ on(search,"pointerenter",()=>{hovering=true});
 on(search,"pointerleave",()=>{hovering=false});
 function aquaFrame(now){
   if(dead)return;
+  if(!aquaOn){
+    // Off: the pool is wiped once and nothing more is drawn (a light check per frame, no canvas work).
+    if(!aquaCleared){actx.clearRect(0,0,aq.width,aq.height);aquaCleared=true;aqLast=0}
+    requestAnimationFrame(aquaFrame);return
+  }
   // The pool drifts slowly: at rest it is drawn every other frame (its motion is time-based, so it looks the same);
   // the moment the pointer is on the bar or it has focus, every frame.
   // (about 20 fps at rest; paused outright while the window is unfocused or hidden, and picked up again on focus)
@@ -967,7 +981,7 @@ on(q,"input",()=>ripple(Math.max(8,Math.min(AW-8,caretX())),.25));
 resize();
   return () => {
     dead = true;
-    mo.disconnect(); moTheme.disconnect();
+    mo.disconnect(); moTheme.disconnect(); unsubAqua();
     ro1.disconnect();
     ro2.disconnect();
     offs.forEach((f) => f());

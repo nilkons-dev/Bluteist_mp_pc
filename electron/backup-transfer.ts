@@ -29,6 +29,7 @@ export const SETTINGS_KEYS = new Set([
   "autoplay",
   "playbackSpeed",
   "reduceAnimation",
+  "searchAquarium",
   "introSound",
   "reduceDynamicBlur",
   "liquidGlass",
