@@ -74,3 +74,22 @@
 @keyframes sx-cspin{from{transform:rotate(45deg)}to{transform:rotate(765deg)}}
 .reduce-motion .sx-home *,.reduce-motion .sx-home::after,.reduce-motion .sx-compass .needle{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.sx-home *,.sx-home::after,.sx-compass .needle{animation:none!important;transition:none!important}}
+
+/* ---- light theme: the home button, the field and the compass are drawn in solid near-black so every border,
+   the string, the fish and the water stay clearly visible on the cream canvas ---- */
+:root[data-theme="light"] .sx-home{background:rgb(var(--fg) / .04)}
+:root[data-theme="light"] .sx-home .ring{stroke:rgb(var(--fg) / .85);stroke-width:1.6}
+:root[data-theme="light"] .sx-home .g1{stroke:rgb(var(--fg) / .5)}
+:root[data-theme="light"] .sx-home .g2{stroke:rgb(var(--fg) / .28)}
+:root[data-theme="light"] .sx-home .hg{stroke:rgb(var(--fg) / .95)}
+:root[data-theme="light"] .sx-field{
+  color:rgb(var(--fg) / .78);
+  background:linear-gradient(180deg,rgb(var(--fg) / .06),rgb(var(--fg) / .01) 94%);
+}
+:root[data-theme="light"] .sx-field:focus-within{background:linear-gradient(180deg,rgb(var(--fg) / .09),rgb(var(--fg) / .015) 94%)}
+:root[data-theme="light"] .sx-input::placeholder{color:rgb(var(--fg) / .6)}
+:root[data-theme="light"] .sx-vline{background:rgb(var(--fg) / .32)}
+:root[data-theme="light"] .sx-tb{color:rgb(var(--fg) / .7)}
+:root[data-theme="light"] .sx-compass{border-color:rgb(var(--fg) / .85);background:rgb(var(--fg) / .04)}
+:root[data-theme="light"] .sx-compass .tick{stroke:rgb(var(--fg) / .75)}
+:root[data-theme="light"] .sx-compass .sp{stroke:rgb(var(--fg) / .9)}

@@ -830,7 +830,7 @@ export function Onboarding({ initial }: { initial: Screen }) {
   };
 
   return (
-    <div className="ob-root dark-island h-screen flex flex-col bg-canvas text-ink overflow-hidden select-none relative">
+    <div className="ob-root h-screen flex flex-col bg-canvas text-ink overflow-hidden select-none relative">
       <CoverWall turn={turn} busy={screen === "restoring"} />
 
       {/* Frameless-window chrome: a bare drag strip with the caption buttons. macOS draws its

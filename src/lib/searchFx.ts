@@ -30,6 +30,9 @@ export function mountSearchFx(refs: SearchFxRefs): () => void {
   let reduce = mq.matches || root.classList.contains("reduce-motion");
   const mo = new MutationObserver(() => { reduce = mq.matches || root.classList.contains("reduce-motion"); });
   mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+  // A theme change repaints the string at once (the fish and water repaint on their own next frame).
+  const moTheme = new MutationObserver(() => kick());
+  moTheme.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   let dead = false;
   const offs = [];
   const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); offs.push(() => t.removeEventListener(ev, fn, o)); };
@@ -54,6 +57,17 @@ function pluck(x,amp,spread=5){
   kick();
 }
 
+/* Ink of everything the search field draws: soft white on the dark theme, near-black on the light one (the fish,
+   the water, the string and the border all read as one colour). PUPIL is the eye's dark; GB lifts the faint water
+   tints on a light canvas, where a pale tint of dark ink would vanish. Re-read at the top of each frame. */
+let INK="255,255,255",PUPIL="8,8,10",GB=1;
+function syncInk(){
+  const light=document.documentElement.getAttribute("data-theme")==="light";
+  INK=light?"18,18,22":"255,255,255";
+  PUPIL=light?"250,246,234":"8,8,10";
+  GB=light?2.4:1;
+}
+
 function step(dtFrames){
   const sub=Math.max(1,Math.ceil(dtFrames*8)), dt=dtFrames/sub, k=WAVE*WAVE;
   for(let s=0;s<sub;s++){
@@ -66,11 +80,12 @@ function step(dtFrames){
 const soft=y=>y<0?-30*Math.tanh(-y/30):7*Math.tanh(y/7);
 
 function draw(){
+  syncInk();
   ctx.clearRect(0,0,W,H);
   const f=focusAmt, sx=(W-2*R)/(N-1), L=.5, Rt=W-.5, T=.5, B=base, r=R-.5;
-  ctx.strokeStyle=`rgba(255,255,255,${.58+.2*f})`;ctx.lineWidth=1.4+.2*f;   // same soft white as the home ring
+  ctx.strokeStyle=`rgba(${INK},${.58+.2*f})`;ctx.lineWidth=1.4+.2*f;   // same soft white as the home ring
   ctx.lineJoin="round";ctx.lineCap="round";
-  ctx.shadowColor="rgba(255,255,255,.35)";ctx.shadowBlur=7*f;
+  ctx.shadowColor=`rgba(${INK},.35)`;ctx.shadowBlur=7*f;
 
   // static outline: all four rounded corners, open along the bottom where the string lives
   const outline=new Path2D();
@@ -499,7 +514,7 @@ function drawCrab(c){
   actx.save();actx.translate(c.x,c.y-.5+c.dep);actx.rotate(c.tilt);actx.scale(c.sc,c.sc);
   actx.lineCap="round";actx.lineJoin="round";
   // legs (3 per side, alternating gait)
-  actx.strokeStyle=`rgba(255,255,255,${a*.75})`;actx.lineWidth=.8/c.sc**.5;
+  actx.strokeStyle=`rgba(${INK},${a*.75})`;actx.lineWidth=.8/c.sc**.5;
   for(const sd of[-1,1])for(let i=0;i<3;i++){
     const w=c.ph*1.15+i*2.1+(sd>0?Math.PI:0);
     const sw=Math.sin(w)*1.1*mv, lf=Math.max(0,Math.cos(w))*1.1*mv;
@@ -513,9 +528,9 @@ function drawCrab(c){
   const cl=c.cl, open=.3+.55*c.snap;
   for(const sd of[-1,1]){
     const ex=sd*(6.1-.4*cl), ey=-5.1-cl*1.9, cx=sd*(6.0-.5*cl), cy=-7.7-cl*2.4;
-    actx.strokeStyle=`rgba(255,255,255,${a*.8})`;actx.lineWidth=.85/c.sc**.5;
+    actx.strokeStyle=`rgba(${INK},${a*.8})`;actx.lineWidth=.85/c.sc**.5;
     actx.beginPath();actx.moveTo(sd*3.8,-3.9);actx.lineTo(ex,ey);actx.lineTo(cx,cy+.8);actx.stroke();
-    actx.fillStyle=`rgba(255,255,255,${a*.9})`;
+    actx.fillStyle=`rgba(${INK},${a*.9})`;
     const base=-Math.PI/2+sd*.25;
     for(const j of[-1,1]){
       actx.beginPath();
@@ -525,15 +540,15 @@ function drawCrab(c){
   }
   // shell
   const g=actx.createLinearGradient(0,-6.4,0,-1);
-  g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,`rgba(255,255,255,${a*.5})`);
+  g.addColorStop(0,`rgba(${INK},${a})`);g.addColorStop(1,`rgba(${INK},${a*.5})`);
   actx.beginPath();actx.ellipse(0,-3.5,4.7,2.8,0,0,6.3);actx.fillStyle=g;actx.fill();
-  actx.strokeStyle=`rgba(255,255,255,${a*.9})`;actx.lineWidth=.45;actx.stroke();
+  actx.strokeStyle=`rgba(${INK},${a*.9})`;actx.lineWidth=.45;actx.stroke();
   // eyes on stalks
   for(const sd of[-1,1]){
-    actx.strokeStyle=`rgba(255,255,255,${a*.8})`;actx.lineWidth=.6;
+    actx.strokeStyle=`rgba(${INK},${a*.8})`;actx.lineWidth=.6;
     actx.beginPath();actx.moveTo(sd*1.4,-5.5);actx.lineTo(sd*1.55,-7.2);actx.stroke();
-    actx.beginPath();actx.arc(sd*1.55,-7.5,.85,0,6.3);actx.fillStyle="rgba(255,255,255,.9)";actx.fill();
-    actx.beginPath();actx.arc(sd*1.55+c.look*.35,-7.5,.42,0,6.3);actx.fillStyle="rgba(8,8,10,.95)";actx.fill();
+    actx.beginPath();actx.arc(sd*1.55,-7.5,.85,0,6.3);actx.fillStyle=`rgba(${INK},.9)`;actx.fill();
+    actx.beginPath();actx.arc(sd*1.55+c.look*.35,-7.5,.42,0,6.3);actx.fillStyle=`rgba(${PUPIL},.95)`;actx.fill();
   }
   actx.restore();
 }
@@ -748,11 +763,11 @@ function drawFish(f){
   actx.quadraticCurveTo(Lt*.78,Lt*.45,Lt,Lt);
   actx.quadraticCurveTo(Lt*.5,Lt*.3,-L*.02,pw);
   actx.closePath();
-  actx.fillStyle=`rgba(255,255,255,${fa*.7})`;actx.fill();
+  actx.fillStyle=`rgba(${INK},${fa*.7})`;actx.fill();
   actx.restore();
 
   // --- dorsal, anal & pelvic fins
-  actx.fillStyle=`rgba(255,255,255,${fa*.55})`;
+  actx.fillStyle=`rgba(${INK},${fa*.55})`;
   {
     const a=SPN[o.dm],i0=o.d0,i1=o.d1,m0=(T[o.dm-1][0]+T[o.dm][0])/2,m1=(T[o.dm-1][1]+T[o.dm][1])/2;
     const ap=P(m0+a.tx*L*.06+a.nx*L*o.dh, m1+a.ty*L*.06+a.ny*L*o.dh);
@@ -779,16 +794,16 @@ function drawFish(f){
   // --- body (counter-shaded: lighter back, darker belly)
   const Wg=Math.max(Wm,1.2)*1.3;
   const g=actx.createLinearGradient(0,-Wg,0,Wg);
-  g.addColorStop(0,`rgba(255,255,255,${fa})`);
-  g.addColorStop(.55,`rgba(255,255,255,${fa*.72})`);
-  g.addColorStop(1,`rgba(255,255,255,${fa*.38})`);
+  g.addColorStop(0,`rgba(${INK},${fa})`);
+  g.addColorStop(.55,`rgba(${INK},${fa*.72})`);
+  g.addColorStop(1,`rgba(${INK},${fa*.38})`);
   actx.beginPath();actx.moveTo(PT[0][0],PT[0][1]);
   for(let i=1;i<NS;i++)actx.quadraticCurveTo(PT[i][0],PT[i][1],(PT[i][0]+PT[i+1][0])/2,(PT[i][1]+PT[i+1][1])/2);
   actx.lineTo(PT[NS][0],PT[NS][1]);actx.lineTo(PB[NS][0],PB[NS][1]);
   for(let i=NS-1;i>=1;i--)actx.quadraticCurveTo(PB[i][0],PB[i][1],(PB[i][0]+PB[i-1][0])/2,(PB[i][1]+PB[i-1][1])/2);
   actx.lineTo(PB[0][0],PB[0][1]);actx.closePath();
   actx.fillStyle=g;actx.fill();
-  actx.strokeStyle=`rgba(255,255,255,${fa*.8})`;actx.lineWidth=.45;actx.stroke();
+  actx.strokeStyle=`rgba(${INK},${fa*.8})`;actx.lineWidth=.45;actx.stroke();
 
   // --- head-on volume: while it swings through "facing the camera" the flank squeezes away
   //     and a soft rounded torso takes over, so the turn reads as a body turning, not a flat shape
@@ -809,7 +824,7 @@ function drawFish(f){
     actx.save();actx.translate(r[0],r[1]);actx.scale(sxf,1);
     actx.rotate(Math.atan2(p.ty,p.tx)-.5+Math.sin(f.pec)*f.pecA*.5+f.vp);
     actx.beginPath();actx.ellipse(L*pk*.9,0,L*pk,L*pk*.32,0,0,6.3);
-    actx.fillStyle=`rgba(255,255,255,${fa*.65})`;actx.fill();
+    actx.fillStyle=`rgba(${INK},${fa*.65})`;actx.fill();
     actx.restore();
   }
 
@@ -818,18 +833,18 @@ function drawFish(f){
   if(side>.02){
     actx.beginPath();
     for(let i=2;i<=10;i++){const p=SPN[i],q=P(p.x-p.nx*p.w*.1,p.y-p.ny*p.w*.1);i===2?actx.moveTo(q[0],q[1]):actx.lineTo(q[0],q[1])}
-    actx.strokeStyle=`rgba(255,255,255,${Math.min(1,fa*1.2)*side})`;actx.lineWidth=.6;actx.stroke();
+    actx.strokeStyle=`rgba(${INK},${Math.min(1,fa*1.2)*side})`;actx.lineWidth=.6;actx.stroke();
     const p=SPN[3],g0=P(p.x+p.nx*p.w*.75,p.y+p.ny*p.w*.75),g1=P(p.x-p.tx*L*.05,p.y-p.ty*L*.05),g2=P(p.x-p.nx*p.w*.75,p.y-p.ny*p.w*.75);
     actx.beginPath();actx.moveTo(g0[0],g0[1]);
     actx.quadraticCurveTo(g1[0],g1[1],g2[0],g2[1]);
-    actx.strokeStyle=`rgba(8,8,10,${.28*side})`;actx.lineWidth=.55;actx.stroke();
+    actx.strokeStyle=`rgba(${PUPIL},${.28*side})`;actx.lineWidth=.55;actx.stroke();
   }
 
   // --- long fish: jaw line (it has a mouth full of opinions)
   if(f.long&&side>.02){
     const a=SPN[0],b=SPN[2],j0=P(a.x,a.y),j1=P(b.x+L*.012,b.y);
     actx.beginPath();actx.moveTo(j0[0],j0[1]);actx.lineTo(j1[0],j1[1]);
-    actx.strokeStyle=`rgba(8,8,10,${.4*side})`;actx.lineWidth=.5;actx.stroke();
+    actx.strokeStyle=`rgba(${PUPIL},${.4*side})`;actx.lineWidth=.5;actx.stroke();
   }
 
   // --- eyes: one eye on the flank; when the head swings towards us the second eye appears too
@@ -839,8 +854,8 @@ function drawFish(f){
     const e0=P(ex,ey), off=Wm*.5*sy*sg, shift=r*.12*yc;
     const eye=(X,al)=>{
       actx.globalAlpha=al;
-      actx.beginPath();actx.arc(X,e0[1],r*1.45,0,6.3);actx.fillStyle="rgba(255,255,255,.85)";actx.fill();
-      actx.beginPath();actx.arc(X+shift,e0[1],r,0,6.3);actx.fillStyle="rgba(8,8,10,.95)";actx.fill();
+      actx.beginPath();actx.arc(X,e0[1],r*1.45,0,6.3);actx.fillStyle=`rgba(${INK},.85)`;actx.fill();
+      actx.beginPath();actx.arc(X+shift,e0[1],r,0,6.3);actx.fillStyle=`rgba(${PUPIL},.95)`;actx.fill();
     };
     actx.save();
     eye(e0[0]-off,1);
@@ -883,6 +898,7 @@ function aquaFrame(now){
   if(AW<60){requestAnimationFrame(aquaFrame);return}
   updateFish(reduce?0:dt,now);
 
+  syncInk();
   actx.clearRect(0,0,AW,AH);
   const B=floorY(), amp=1-.45*focusAmt;
   const surf=x=>{
@@ -901,7 +917,7 @@ function aquaFrame(now){
                                                        // (this is also what hides a crab that sinks below the border line)
   // body of water
   const g=actx.createLinearGradient(0,SURF,0,B);
-  g.addColorStop(0,`rgba(255,255,255,${.075+.03*focusAmt})`);g.addColorStop(1,`rgba(255,255,255,${.014+.02*focusAmt})`);
+  g.addColorStop(0,`rgba(${INK},${(.075+.03*focusAmt)*GB})`);g.addColorStop(1,`rgba(${INK},${(.014+.02*focusAmt)*GB})`);
   actx.beginPath();actx.moveTo(0,AH);
   xs.forEach((x,i)=>actx.lineTo(x,ys[i]));
   actx.lineTo(AW,AH);actx.closePath();actx.fillStyle=g;actx.fill();
@@ -909,7 +925,7 @@ function aquaFrame(now){
   // back wave
   actx.beginPath();
   xs.forEach((x,i)=>{const y=SURF+6+amp*1.2*Math.sin(x*.022-t*.9+1.3)+(ys[i]-SURF)*.4;i?actx.lineTo(x,y):actx.moveTo(x,y)});
-  actx.strokeStyle="rgba(255,255,255,.09)";actx.lineWidth=1;actx.stroke();
+  actx.strokeStyle=`rgba(${INK},${.09*GB})`;actx.lineWidth=1;actx.stroke();
 
   // depth order: crabs (floor) → fish
   crabs.forEach(drawCrab);
@@ -921,13 +937,13 @@ function aquaFrame(now){
     b.y-=b.vy*dt;b.x+=Math.sin(b.wob+b.y*.2)*.15;b.a-=.004*dt;
     if(b.y<SURF+4||b.a<=0){bubbles.splice(i,1);continue}
     actx.beginPath();actx.arc(b.x,b.y,b.r,0,6.3);
-    actx.strokeStyle=`rgba(255,255,255,${b.a*.6})`;actx.lineWidth=.8;actx.stroke();
+    actx.strokeStyle=`rgba(${INK},${Math.min(1,b.a*.6*GB)})`;actx.lineWidth=.8;actx.stroke();
   }
 
   // surface line
   actx.beginPath();
   xs.forEach((x,i)=>i?actx.lineTo(x,ys[i]):actx.moveTo(x,ys[i]));
-  actx.strokeStyle="rgba(255,255,255,.3)";actx.lineWidth=1;actx.stroke();
+  actx.strokeStyle=`rgba(${INK},${Math.min(1,.3*GB)})`;actx.lineWidth=1;actx.stroke();
   actx.restore();
 
   requestAnimationFrame(aquaFrame);
@@ -951,7 +967,7 @@ on(q,"input",()=>ripple(Math.max(8,Math.min(AW-8,caretX())),.25));
 resize();
   return () => {
     dead = true;
-    mo.disconnect();
+    mo.disconnect(); moTheme.disconnect();
     ro1.disconnect();
     ro2.disconnect();
     offs.forEach((f) => f());

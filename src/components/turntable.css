@@ -48,3 +48,32 @@
 .np-8db.on .np-8d-cr { animation: np-8d-beat 2.4s ease-in-out -1.2s infinite; }
 @keyframes np-8d-beat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.14, 1.08); opacity: .62; } }
 @media (prefers-reduced-motion: reduce) { .np-8db.on .np-8d-cup { animation: none; } }
+
+/* ---- light theme: the Now Playing panel is dark ink on cream: title, artist, the four buttons, the spectrum and the
+   turntable's arm and rim are all solid, so nothing is white-on-light any more ---- */
+:root[data-theme="light"] .np { color: rgb(var(--ink-hi)); }
+:root[data-theme="light"] .np button { color: rgb(var(--ink-hi)); }
+:root[data-theme="light"] .np button:focus-visible { outline-color: rgb(var(--ink-hi)); }
+:root[data-theme="light"] .np-top small { color: rgb(var(--ink-hi) / .62); }
+:root[data-theme="light"] .np-title { color: rgb(var(--ink-hi)); }
+:root[data-theme="light"] .np-artist { color: rgb(var(--ink-hi) / .68); }
+/* The buttons: each one sits in its own soft cream-grey tile with a fine edge, icons in full ink. */
+:root[data-theme="light"] .np-ib {
+  border-radius: 12px;
+  background: rgb(0 0 0 / .05);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);
+  transition: background .2s, box-shadow .2s, color .2s;
+}
+:root[data-theme="light"] .np-ib:hover { background: rgb(0 0 0 / .1); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .24); }
+:root[data-theme="light"] .np-ico { stroke-width: 2.5; }
+:root[data-theme="light"] .np-eqb .np-ico,
+:root[data-theme="light"] .np-8db .np-ico { opacity: .85; }
+:root[data-theme="light"] .np-ib.on { background: #17161a; color: #f6f0e1; box-shadow: none; }
+:root[data-theme="light"] .np button.np-ib.on { color: #f6f0e1; }
+:root[data-theme="light"] .np-eqb.on { background: #17161a !important; color: #f6f0e1 !important; }
+:root[data-theme="light"] .np-8db.on .np-ico,
+:root[data-theme="light"] .np-ib.on .np-ico { opacity: 1; }
+/* The turntable: the record's rim, the arm and the arm's pivot ring turn graphite against the cream. */
+:root[data-theme="light"] .np-ring { stroke: #17161a; }
+:root[data-theme="light"] .np-arm { fill: #17161a; }
+:root[data-theme="light"] .np-poster { background: #e9e2d0; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }

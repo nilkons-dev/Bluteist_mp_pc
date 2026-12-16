@@ -33,6 +33,16 @@ html.intro #intro::before {
   opacity: 0.999;
   pointer-events: none;
 }
+/* Light theme: a cream stage with a dark logo. The artwork is drawn white-on-dark, so the whole stack is inverted. */
+html.intro[data-theme="light"] #intro::before {
+  background: #f4eee0;
+}
+html.intro[data-theme="light"] .intro-stack {
+  filter: invert(1);
+}
+html.intro[data-theme="light"] #intro .halo {
+  display: none;
+}
 /* Until it's handed over the app stays hidden under it. */
 html.intro-wait #root {
   opacity: 0;

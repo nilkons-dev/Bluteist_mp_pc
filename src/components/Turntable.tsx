@@ -174,6 +174,9 @@ export function Turntable({ track }: { track: Track }) {
       if (!cv || !ctx) return false;
       const r = cv.getBoundingClientRect(), W = r.width, H = r.height, gap = 3, w = (W - gap * (BARS - 1)) / BARS;
       ctx.clearRect(0, 0, W, H);
+      // The bars are soft white on the dark theme and solid graphite on the cream one, so the spectrum always reads.
+      const light = document.documentElement.getAttribute("data-theme") === "light";
+      const barInk = light ? "#17161a" : "#fff", peakInk = light ? "#7d7562" : "#777";
       let moving = false;
       for (let i = 0; i < BARS; i++) {
         const tg = playingRef.current && live ? Math.max(BASE, live[i]) : BASE;
@@ -182,7 +185,7 @@ export function Turntable({ track }: { track: Track }) {
         S.pk[i] = Math.max(S.v[i], S.pk[i] - dt * 0.4);
         if (Math.abs(S.v[i] - before) > 0.0005 || Math.abs(S.v[i] - tg) > 0.003 || S.pk[i] - S.v[i] > 0.003) moving = true;
         const h = Math.max(3, S.v[i] * (H - 6)), x = i * (w + gap), b = H, c = Math.min(4, h);
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = barInk;
         ctx.beginPath();
         ctx.moveTo(x, b);
         ctx.lineTo(x, b - h + c);
@@ -190,7 +193,7 @@ export function Turntable({ track }: { track: Track }) {
         ctx.quadraticCurveTo(x + w, b - h, x + w, b - h + c);
         ctx.lineTo(x + w, b);
         ctx.fill();
-        ctx.fillStyle = "#777";
+        ctx.fillStyle = peakInk;
         ctx.fillRect(x, Math.max(0, b - S.pk[i] * (H - 6) - 5), w, 2);
       }
       return moving;
@@ -215,7 +218,11 @@ export function Turntable({ track }: { track: Track }) {
       if (!S.raf && !dead) S.raf = requestAnimationFrame(frame);
     };
     kick.current();
+    // A theme change repaints the spectrum at once, even while the song is paused.
+    const themeWatch = new MutationObserver(() => kick.current());
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
+      themeWatch.disconnect();
       dead = true;
       if (S.raf) cancelAnimationFrame(S.raf);
       S.raf = 0;
@@ -319,7 +326,7 @@ export function Turntable({ track }: { track: Track }) {
           <circle cx="125" cy="152" r="116" fill="none" stroke="#1c1c1c" strokeWidth="1" />
           <circle cx="125" cy="152" r="110" fill="#000" />
           <image ref={artRef} href={DISCS[disc]} x="15" y="42" width="220" height="220" clipPath={`url(#${id("dc")})`} />
-          <circle cx="125" cy="152" r="110" fill="none" stroke="#fff" strokeWidth="2.5" />
+          <circle className="np-ring" cx="125" cy="152" r="110" fill="none" stroke="#fff" strokeWidth="2.5" />
         </g>
         <g>
           <circle cx="125" cy="152" r="42" fill="none" stroke="#262626" strokeWidth="1" />
@@ -330,12 +337,12 @@ export function Turntable({ track }: { track: Track }) {
         <path d="M47.2 74.2A110 110 0 0 1 96.5 45.8L125 152Z" fill={`url(#${id("w1")})`} />
         <path d="M202.8 229.8A110 110 0 0 1 153.5 258.2L125 152Z" fill={`url(#${id("w2")})`} />
         <g ref={armRef}>
-          <path d="M261.5 50L266.5 50L265 220L263 220Z" fill="#fff" />
+          <path className="np-arm" d="M261.5 50L266.5 50L265 220L263 220Z" fill="#fff" />
           <path d="M257 214H271L268 238H260Z" fill={`url(#${id("bk")})`} stroke="#6a6a6a" strokeWidth="1" strokeLinejoin="round" />
           <path d="M259.5 216.5H262L261 234H260Z" fill="#fff" opacity=".35" />
           <rect x="260" y="14" width="8" height="18" rx="2.5" fill={`url(#${id("bk")})`} stroke="#6a6a6a" strokeWidth="1" />
           <rect x="262" y="16" width="1.6" height="13" rx=".8" fill="#fff" opacity=".4" />
-          <circle cx="264" cy="36" r="15" fill="#0c0c0c" stroke="#fff" strokeWidth="2.5" />
+          <circle className="np-ring" cx="264" cy="36" r="15" fill="#0c0c0c" stroke="#fff" strokeWidth="2.5" />
           <g transform="translate(264 36) scale(1.1)"><path d={STAR} fill="#fff" /></g>
         </g>
       </svg>

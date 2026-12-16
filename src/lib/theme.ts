@@ -37,7 +37,7 @@ export function applyTheme(mode: ThemeMode): ResolvedTheme {
   const root = document.documentElement;
   if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme);
   root.style.colorScheme = theme;
-  root.style.backgroundColor = theme === "light" ? "#ececf0" : "#0a0a0a";
+  root.style.backgroundColor = theme === "light" ? "#f4eee0" : "#0a0a0a";
   try {
     window.bytune?.setTheme?.(theme);
   } catch {

@@ -68,36 +68,36 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --accent: 24 24 27;
-  --base: 236 236 240;
-  --surface: 255 255 255;
-  --panel: 244 244 247;
-  --elevated: 255 255 255;
+  --base: 244 238 224;
+  --surface: 255 253 246;
+  --panel: 250 245 232;
+  --elevated: 255 253 246;
   --primary: 20 20 22;
-  --on-primary: 255 255 255;
+  --on-primary: 255 253 246;
   --ink-hi: 10 10 12;
   --ink: 24 24 27;
   --ink-dim: 100 100 108;
   --ink-faint: 66 66 74;
   --ink-ghost: 66 66 74;
-  --surface-base: #ececf0;
-  --page-bg: 255 255 255;
-  --page-wash: 255 255 255;
-  --page-elevated: 244 244 247;
+  --surface-base: #f4eee0;
+  --page-bg: 255 252 243;
+  --page-wash: 255 252 243;
+  --page-elevated: 250 245 232;
   --page-accent: 24 24 27;
   --page-on: 10 10 12;
   --page-on-variant: 100 100 108;
   --page-divider: 0 0 0;
-  --ambient-0: 150 150 160;
-  --ambient-1: 190 190 200;
+  --ambient-0: 170 158 132;
+  --ambient-1: 208 196 170;
   --hairline: 0 0 0;
   --hairline-alpha: 0.10;
   --hairline-strong-alpha: 0.16;
   --fg: 0 0 0;
-  --glass-tint: 255 255 255;
-  --strong-bg: 252 252 254;
-  --menu-bg: 255 255 255;
-  --toast-a: 255 255 255;
-  --toast-b: 244 244 247;
+  --glass-tint: 255 251 240;
+  --strong-bg: 253 250 240;
+  --menu-bg: 255 253 246;
+  --toast-a: 255 253 246;
+  --toast-b: 250 245 232;
   --danger-ink: 200 36 48;
   --sh: 0.32;
 }
@@ -572,7 +572,7 @@ main {
 }
 /* The panel's own glow: light grey-white, the same on every page that has one, never a cover's colours. */
 .cover-glow-neutral {
-  background: radial-gradient(130% 100% at 50% 0%, rgb(236 236 240 / 0.2) 0%, rgb(220 220 226 / 0.1) 42%, rgb(200 200 208 / 0) 78%);
+  background: radial-gradient(130% 100% at 50% 0%, rgb(244 238 224 / 0.2) 0%, rgb(232 222 200 / 0.1) 42%, rgb(214 202 176 / 0) 78%);
 }
 /* Stretched to the band rather than cropped: blurred this far, all of a
    cover's colours show, each where it sits on the cover. Bigger than the band
@@ -5756,9 +5756,33 @@ html.is-bg *, html.is-bg *::before, html.is-bg *::after { animation-play-state: 
   cursor: pointer;
 }
 
-/* The onboarding stage is a dark scene in either theme (its own black ground). */
+/* The onboarding / login stage: black ground in the dark theme, the same cream as the rest of the app in the light one. */
 .ob-root {
   background-color: #000;
+}
+:root[data-theme="light"] .ob-root {
+  background-color: rgb(var(--base));
+  color-scheme: light;
+}
+:root[data-theme="light"] .ob-card {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(60 44 10 / 0.28);
+}
+:root[data-theme="light"] .ob-card::before {
+  background: rgb(244 238 224);
+  opacity: 0.3;
+}
+:root[data-theme="light"] .ob-card::after {
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 62%);
+}
+:root[data-theme="light"] .ob-way-icon.is-main {
+  color: rgb(var(--on-primary));
+}
+:root[data-theme="light"] .ob-btn-primary {
+  color: rgb(var(--on-primary));
+  box-shadow: 0 10px 26px rgb(60 44 10 / 0.25);
+}
+:root[data-theme="light"] .ob-field-status.is-warn {
+  color: #a96a00;
 }
 
 /* The brand's logo and wordmark are drawn in white: on the light theme they turn dark (not inside a dark island). */
@@ -5768,4 +5792,64 @@ html.is-bg *, html.is-bg *::before, html.is-bg *::after { animation-play-state: 
 :root[data-theme="light"] .dark-island .brand-img,
 :root[data-theme="light"] .page-tint .brand-img {
   filter: none;
+}
+
+/* ---------- Light theme: the streak flame, the Encore mark ----------
+   The flame is drawn white with a dark heart for the dark theme. On cream it turns into a solid graphite flame with
+   a cream heart, so every lick of it reads clearly; unlit it is a firm mid-grey outline, never a faint ghost. */
+:root[data-theme="light"] .fire-outer {
+  fill: #1c1b19;
+}
+:root[data-theme="light"] .fire-inner {
+  fill: #f6f0e1;
+}
+:root[data-theme="light"] .fire-core {
+  fill: #1c1b19;
+}
+:root[data-theme="light"] .fire-shine {
+  fill: #f6f0e1;
+  opacity: 0.35;
+}
+:root[data-theme="light"] .fire-spark {
+  fill: #1c1b19;
+}
+:root[data-theme="light"] .fire:not(.is-lit) .fire-outer {
+  fill: rgb(28 27 25 / 0.38);
+}
+:root[data-theme="light"] .fire-burst {
+  border-color: rgb(28 27 25 / 0.75);
+}
+:root[data-theme="light"] .streak-chip {
+  background: linear-gradient(180deg, rgb(255 253 246 / 0.95), rgb(250 245 232 / 0.9));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2), 0 1px 2px rgb(60 44 10 / 0.12);
+}
+:root[data-theme="light"] .streak-chip:hover {
+  background: linear-gradient(180deg, rgb(255 255 255), rgb(250 245 232));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.34), 0 4px 10px rgb(60 44 10 / 0.15);
+}
+:root[data-theme="light"] .streak-chip.is-cold {
+  color: rgb(var(--ink-hi) / 0.75);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
+}
+/* Encore's header tile: a graphite tile with the flame in white, the strongest contrast on a cream page. */
+:root[data-theme="light"] .rp-mark {
+  background: radial-gradient(90% 90% at 30% 15%, #3a3835, #151412 78%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 12px 28px rgb(60 44 10 / 0.3);
+}
+:root[data-theme="light"] .rp-mark .fire-outer,
+:root[data-theme="light"] .rp-mark .fire-core {
+  fill: #f6f1e4;
+}
+:root[data-theme="light"] .rp-mark .fire-inner {
+  fill: #151412;
+}
+:root[data-theme="light"] .rp-mark .fire-shine {
+  fill: #151412;
+  opacity: 0.22;
+}
+:root[data-theme="light"] .rp-mark .fire-spark {
+  fill: #fff;
+}
+:root[data-theme="light"] .rp-mark .fire-burst {
+  border-color: rgb(255 255 255 / 0.85);
 }
