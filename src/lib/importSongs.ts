@@ -5,6 +5,7 @@
  */
 import { requireBridge } from "./bridge";
 import { ipcMessage } from "./spotify";
+import { useSavedImports } from "./savedImports";
 import { useUI } from "../stores/ui";
 import type { ImportedPlaylist, ImportSong } from "../types";
 
@@ -107,9 +108,15 @@ type PendingImport = ImportedPlaylist & { fromSpotify: boolean };
 /** Each import opens its own page (route param = its id), kept for the session so Back returns to it. */
 const imports = new Map<string, PendingImport>();
 let lastImport = 0;
-export const pendingImport = (id: string): PendingImport | null => imports.get(id) ?? null;
+export const pendingImport = (id: string): PendingImport | null =>
+  imports.get(id) ?? useSavedImports.getState().items.find((i) => i.id === id) ?? null;
 
 function open(playlist: ImportedPlaylist, fromSpotify: boolean): void {
+  // An import with songs is kept: it joins the Your Library list and survives a restart (lib/savedImports).
+  if (playlist.songs.length > 0) {
+    useUI.getState().navigate({ name: "import", param: useSavedImports.getState().add(playlist, fromSpotify) });
+    return;
+  }
   const id = String(++lastImport);
   imports.set(id, { ...playlist, fromSpotify });
   // shortcut: the 10 newest imports stay reachable by Back; older pages say "Nothing to import".

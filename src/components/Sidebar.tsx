@@ -7,10 +7,10 @@
  * the top bar (home beside the search field).
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ClipboardList, Folder, ImagePlus, Link2, ListPlus, Pin, PinOff, User } from "lucide-react";
+import { ClipboardList, ExternalLink, Folder, ImagePlus, Link2, ListPlus, Pin, PinOff, Trash2, User } from "lucide-react";
 import { isPinned, useLibrary, type PinnedSingleKey, type Playlist } from "../stores/library";
 import { playingFromRow, usePlayer } from "../stores/player";
-import { useUI } from "../stores/ui";
+import { useUI, type View } from "../stores/ui";
 import { EqBars } from "./primitives";
 import { FitText } from "./FitText";
 import { shortTitle } from "../lib/format";
@@ -24,6 +24,7 @@ import { requireBridge } from "../lib/bridge";
 import { downloadAll, startDownload } from "../lib/downloads";
 import { askToConnectSpotify, useSpotify } from "../lib/spotify";
 import { askToImportPlaylist } from "../lib/importSongs";
+import { useSavedImports } from "../lib/savedImports";
 import { useEdgeFades } from "../lib/useEdgeFades";
 import { arrange, moveKey } from "../lib/libraryOrder";
 import { useSortable, type SortableRowProps } from "../lib/useSortable";
@@ -43,7 +44,9 @@ interface LibRow {
   title: string;
   subtitle: string;
   thumb?: string;
-  kind: "playlist" | "artist" | "folder" | "local" | "downloads" | "replay" | "spotify";
+  kind: "playlist" | "artist" | "folder" | "local" | "downloads" | "replay" | "spotify" | "remote";
+  /** "remote" rows (a connected Spotify playlist, an imported one) open this page; they are not Blutheist playlists */
+  route?: View;
   /** artist-imported playlists open the artist page instead of the list */
   artistId?: string;
   /** playlists: the folder they're filed in; folders: their own id */
@@ -74,6 +77,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
   const spotifyConnected = useSpotify((s) => s.status.connected);
   const spotifyProblem = useSpotify((s) => s.status.problem);
   const spotifyPlaylists = useSpotify((s) => s.playlists);
+  const savedImports = useSavedImports((s) => s.items);
   const navigate = useUI((s) => s.navigate);
   /** the page open in the middle panel: its row stays lit */
   const view = useUI((s) => s.view);
@@ -221,6 +225,34 @@ function LibraryPill({ compact }: { compact: boolean }) {
   ];
   const byKey = new Map(movable.map((e) => [e.key, e]));
   const entries: Entry[] = [...fixed, ...arrange(movable.map((e) => e.key), libraryOrder ?? []).map((k) => byKey.get(k)!)];
+  // Playlists that live outside Blutheist's own library join the list under the user's own: the connected Spotify
+  // account's playlists (Liked Songs has its own shortcut row), then the ones imported from a link, CSV or pasted list.
+  const countOf = (n: number): string => `${n} ${n === 1 ? "song" : "songs"}`;
+  const remoteRows: LibRow[] = [
+    ...(spotifyConnected
+      ? spotifyPlaylists
+          .filter((p) => p.id !== "liked")
+          .map((p): LibRow => ({
+            id: `spotify:${p.id}`,
+            title: p.name,
+            subtitle: p.owner ? `Spotify · ${p.owner}` : "Spotify playlist",
+            covers: p.thumb ? [p.thumb] : [],
+            kind: "remote",
+            route: { name: "spotify", param: p.id },
+          }))
+      : []),
+    ...savedImports.map((i): LibRow => {
+      const cover = i.thumb || i.songs.find((s) => s.thumb)?.thumb;
+      return {
+        id: `import:${i.id}`,
+        title: i.name,
+        subtitle: `Imported · ${countOf(i.songs.length)}`,
+        covers: cover ? [cover] : [],
+        kind: "remote",
+        route: { name: "import", param: i.id },
+      };
+    }),
+  ];
   const sortable = useSortable({
     signature: entries.map((e) => `${e.key}:${e.rows.length}`).join("|"),
     listRef: rowsRef,
@@ -519,6 +551,9 @@ function LibraryPill({ compact }: { compact: boolean }) {
       case "replay":
         navigate({ name: "replay" });
         break;
+      case "remote":
+        if (r.route) navigate(r.route);
+        break;
       case "spotify":
         // Connected: the account's playlists open. Not yet: two ways in — import one playlist by its link, or connect the account.
         if (spotifyConnected) navigate({ name: "spotify" });
@@ -589,6 +624,35 @@ function LibraryPill({ compact }: { compact: boolean }) {
       ]);
       return;
     }
+    if (r.kind === "remote" && r.route) {
+      e.preventDefault();
+      e.stopPropagation();
+      const route = r.route;
+      if (route.name === "spotify") {
+        openContextMenu(e.clientX, e.clientY, [
+          {
+            label: "Open in Spotify",
+            icon: ExternalLink,
+            action: () => void window.open(`https://open.spotify.com/playlist/${encodeURIComponent(route.param ?? "")}`, "_blank", "noopener"),
+          },
+        ]);
+      } else {
+        openContextMenu(e.clientX, e.clientY, [
+          {
+            label: "Remove from your library",
+            icon: Trash2,
+            danger: true,
+            action: () => {
+              useSavedImports.getState().remove(route.param ?? "");
+              const now = useUI.getState().view;
+              if (now.name === "import" && now.param === route.param) navigate({ name: "home" });
+              useUI.getState().toast(`Removed “${r.title}” from your library`);
+            },
+          },
+        ]);
+      }
+      return;
+    }
     if (r.kind === "folder") {
       const folder = folders.find((f) => f.id === r.id);
       if (!folder) return;
@@ -654,7 +718,13 @@ function LibraryPill({ compact }: { compact: boolean }) {
     // A folder plays when one of its playlists (or the folder itself) does.
     const isCurrent =
       playingFrom !== null && (playingFrom === r.id || playingFrom === r.artistId || filed.some((p) => p.id === playingFrom));
-    const open = rowIsOpen(r, view);
+    // A remote row is lit for exactly its own page; the Spotify shortcut stays dark while one of its playlists is open.
+    const open =
+      r.kind === "remote"
+        ? !!r.route && view.name === r.route.name && view.param === r.route.param
+        : r.kind === "spotify" && view.name === "spotify" && !!view.param
+          ? false
+          : rowIsOpen(r, view);
     const pl = r.kind === "playlist" && !r.singleKey ? playlists.find((p) => p.id === r.id) : undefined;
     const canPin = !!pl && r.id !== "__liked__";
     const pinned = !!pl?.pinned;
@@ -691,7 +761,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
           ) : (
             <span className="lb-ib"><span className="lb-photo bg-ink-hi/[0.06] art-hairline grid place-items-center"><User className="w-5 h-5 text-ink-hi/55" /></span></span>
           )
-        ) : r.kind === "playlist" && r.id !== "__liked__" ? (
+        ) : (r.kind === "playlist" && r.id !== "__liked__") || r.kind === "remote" ? (
           <span className="lb-ib lb-cover"><PlaylistThumb covers={r.covers ?? []} size={56} round={8} /></span>
         ) : (
           <span className="lb-ib"><LibIcon kind={iconKindOf(r)} on={open} /></span>
@@ -837,25 +907,32 @@ function LibraryPill({ compact }: { compact: boolean }) {
       {/* Rows — drops bubble to the panel root, which imports playlists and
           artists anywhere they land; specific rows handle their own targets. */}
       <div ref={scrollRef} className="lb-above edge-fades flex-1 min-h-0 overflow-y-auto px-1 pb-2">
-        {entries.length === 0 ? (
+        {entries.length === 0 && remoteRows.length === 0 ? (
           <div className="lb-empty">No playlists yet</div>
         ) : (
-          <div ref={rowsRef} className="space-y-0.5">
-            {entries.map((entry, i) => (
-              <div
-                key={entry.key}
-                style={sortable.styleFor(i)}
-                tabIndex={-1}
-                // Alt+↑/↓ refocuses the moved entry: hand that on to its row.
-                onFocus={(e) => {
-                  if (e.target === e.currentTarget) (e.currentTarget.firstElementChild as HTMLElement | null)?.focus();
-                }}
-                className="space-y-0.5 rounded-lg outline-none"
-              >
-                {entry.rows.map((r, j) => renderRow(r, j === 0 && i >= fixed.length ? sortable.rowProps(i) : undefined))}
+          <>
+            {entries.length > 0 && (
+              <div ref={rowsRef} className="space-y-0.5">
+                {entries.map((entry, i) => (
+                  <div
+                    key={entry.key}
+                    style={sortable.styleFor(i)}
+                    tabIndex={-1}
+                    // Alt+↑/↓ refocuses the moved entry: hand that on to its row.
+                    onFocus={(e) => {
+                      if (e.target === e.currentTarget) (e.currentTarget.firstElementChild as HTMLElement | null)?.focus();
+                    }}
+                    className="space-y-0.5 rounded-lg outline-none"
+                  >
+                    {entry.rows.map((r, j) => renderRow(r, j === 0 && i >= fixed.length ? sortable.rowProps(i) : undefined))}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+            {remoteRows.length > 0 && (
+              <div className={`space-y-0.5${entries.length > 0 ? " mt-0.5" : ""}`}>{remoteRows.map((r) => renderRow(r, undefined))}</div>
+            )}
+          </>
         )}
       </div>
 
