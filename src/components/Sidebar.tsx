@@ -25,6 +25,7 @@ import { downloadAll, startDownload } from "../lib/downloads";
 import { askToConnectSpotify, useSpotify } from "../lib/spotify";
 import { askToImportPlaylist } from "../lib/importSongs";
 import { useSavedImports } from "../lib/savedImports";
+import { layoutSpotify, useSpotifyLayout } from "../lib/spotifyLayout";
 import { useEdgeFades } from "../lib/useEdgeFades";
 import { arrange, moveKey } from "../lib/libraryOrder";
 import { useSortable, type SortableRowProps } from "../lib/useSortable";
@@ -47,6 +48,8 @@ interface LibRow {
   kind: "playlist" | "artist" | "folder" | "local" | "downloads" | "replay" | "spotify" | "remote";
   /** "remote" rows (a connected Spotify playlist, an imported one) open this page; they are not Blutheist playlists */
   route?: View;
+  /** a connected Spotify playlist's pin, kept apart from the library's own (lib/spotifyLayout) */
+  pin?: { on: boolean; toggle: () => void };
   /** artist-imported playlists open the artist page instead of the list */
   artistId?: string;
   /** playlists: the folder they're filed in; folders: their own id */
@@ -78,6 +81,8 @@ function LibraryPill({ compact }: { compact: boolean }) {
   const spotifyProblem = useSpotify((s) => s.status.problem);
   const spotifyPlaylists = useSpotify((s) => s.playlists);
   const savedImports = useSavedImports((s) => s.items);
+  const spotifyPinned = useSpotifyLayout((s) => s.pinned);
+  const spotifyOrder = useSpotifyLayout((s) => s.order);
   const navigate = useUI((s) => s.navigate);
   /** the page open in the middle panel: its row stays lit */
   const view = useUI((s) => s.view);
@@ -90,6 +95,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
   /** the scrolling list, and the rows inside it that a drag reorders */
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const rowsRef = useRef<HTMLDivElement | null>(null);
+  const spotifyRowsRef = useRef<HTMLDivElement | null>(null);
   useEdgeFades(scrollRef);
   /** the row a drag is currently hovering — drives the drop highlight */
   const [dropHover, setDropHover] = useState<string | null>(null);
@@ -228,31 +234,50 @@ function LibraryPill({ compact }: { compact: boolean }) {
   // Playlists that live outside Blutheist's own library join the list under the user's own: the connected Spotify
   // account's playlists (Liked Songs has its own shortcut row), then the ones imported from a link, CSV or pasted list.
   const countOf = (n: number): string => `${n} ${n === 1 ? "song" : "songs"}`;
-  const remoteRows: LibRow[] = [
-    ...(spotifyConnected
+  // The Spotify playlists pin and drag like the library's own: pinned ones stay on top, the rest move by drag.
+  const spotifyById = new Map<string, LibRow>(
+    spotifyConnected
       ? spotifyPlaylists
           .filter((p) => p.id !== "liked")
-          .map((p): LibRow => ({
-            id: `spotify:${p.id}`,
-            title: p.name,
-            subtitle: p.owner ? `Spotify · ${p.owner}` : "Spotify playlist",
-            covers: p.thumb ? [p.thumb] : [],
-            kind: "remote",
-            route: { name: "spotify", param: p.id },
-          }))
-      : []),
-    ...savedImports.map((i): LibRow => {
-      const cover = i.thumb || i.songs.find((s) => s.thumb)?.thumb;
-      return {
-        id: `import:${i.id}`,
-        title: i.name,
-        subtitle: `Imported · ${countOf(i.songs.length)}`,
-        covers: cover ? [cover] : [],
-        kind: "remote",
-        route: { name: "import", param: i.id },
-      };
-    }),
-  ];
+          .map((p): [string, LibRow] => [
+            p.id,
+            {
+              id: `spotify:${p.id}`,
+              title: p.name,
+              subtitle: p.owner ? `Spotify · ${p.owner}` : "Spotify playlist",
+              covers: p.thumb ? [p.thumb] : [],
+              kind: "remote",
+              route: { name: "spotify", param: p.id },
+              pin: { on: spotifyPinned.includes(p.id), toggle: () => useSpotifyLayout.getState().togglePin(p.id) },
+            },
+          ])
+      : [],
+  );
+  const spotifyLayout = layoutSpotify([...spotifyById.keys()], spotifyPinned, spotifyOrder);
+  const spotifyFixed = spotifyLayout.pinned.length;
+  const spotifyEntries: Entry[] = [...spotifyLayout.pinned, ...spotifyLayout.rest].map((id) => ({ key: `spotify:${id}`, rows: [spotifyById.get(id)!] }));
+  const importRows: LibRow[] = savedImports.map((i): LibRow => {
+    const cover = i.thumb || i.songs.find((s) => s.thumb)?.thumb;
+    return {
+      id: `import:${i.id}`,
+      title: i.name,
+      subtitle: `Imported · ${countOf(i.songs.length)}`,
+      covers: cover ? [cover] : [],
+      kind: "remote",
+      route: { name: "import", param: i.id },
+    };
+  });
+  const spotifySortable = useSortable({
+    signature: spotifyEntries.map((e) => e.key).join("|"),
+    listRef: spotifyRowsRef,
+    scrollRef,
+    clamp: (_from, target) => Math.max(spotifyFixed, target),
+    canDrag: (i) => i >= spotifyFixed,
+    onCommit: (from, target) => {
+      const ids = spotifyEntries.slice(spotifyFixed).map((e) => e.key.slice("spotify:".length));
+      useSpotifyLayout.getState().setOrder(moveKey(ids, from - spotifyFixed, target - spotifyFixed));
+    },
+  });
   const sortable = useSortable({
     signature: entries.map((e) => `${e.key}:${e.rows.length}`).join("|"),
     listRef: rowsRef,
@@ -630,6 +655,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
       const route = r.route;
       if (route.name === "spotify") {
         openContextMenu(e.clientX, e.clientY, [
+          ...(r.pin ? [{ label: r.pin.on ? "Unpin playlist" : "Pin playlist", icon: r.pin.on ? PinOff : Pin, action: r.pin.toggle }] : []),
           {
             label: "Open in Spotify",
             icon: ExternalLink,
@@ -726,10 +752,11 @@ function LibraryPill({ compact }: { compact: boolean }) {
           ? false
           : rowIsOpen(r, view);
     const pl = r.kind === "playlist" && !r.singleKey ? playlists.find((p) => p.id === r.id) : undefined;
-    const canPin = !!pl && r.id !== "__liked__";
-    const pinned = !!pl?.pinned;
+    const canPin = (!!pl && r.id !== "__liked__") || !!r.pin;
+    const pinned = r.pin ? r.pin.on : !!pl?.pinned;
     const togglePin = (): void => {
-      if (pl) useLibrary.getState().togglePinPlaylist(pl.id);
+      if (r.pin) r.pin.toggle();
+      else if (pl) useLibrary.getState().togglePinPlaylist(pl.id);
     };
     return (
       <div
@@ -907,7 +934,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
       {/* Rows — drops bubble to the panel root, which imports playlists and
           artists anywhere they land; specific rows handle their own targets. */}
       <div ref={scrollRef} className="lb-above edge-fades flex-1 min-h-0 overflow-y-auto px-1 pb-2">
-        {entries.length === 0 && remoteRows.length === 0 ? (
+        {entries.length === 0 && spotifyEntries.length === 0 && importRows.length === 0 ? (
           <div className="lb-empty">No playlists yet</div>
         ) : (
           <>
@@ -929,8 +956,26 @@ function LibraryPill({ compact }: { compact: boolean }) {
                 ))}
               </div>
             )}
-            {remoteRows.length > 0 && (
-              <div className={`space-y-0.5${entries.length > 0 ? " mt-0.5" : ""}`}>{remoteRows.map((r) => renderRow(r, undefined))}</div>
+            {spotifyEntries.length > 0 && (
+              <div ref={spotifyRowsRef} className={`space-y-0.5${entries.length > 0 ? " mt-0.5" : ""}`}>
+                {spotifyEntries.map((entry, i) => (
+                  <div
+                    key={entry.key}
+                    style={spotifySortable.styleFor(i)}
+                    tabIndex={-1}
+                    // Alt+↑/↓ refocuses the moved entry: hand that on to its row.
+                    onFocus={(e) => {
+                      if (e.target === e.currentTarget) (e.currentTarget.firstElementChild as HTMLElement | null)?.focus();
+                    }}
+                    className="space-y-0.5 rounded-lg outline-none"
+                  >
+                    {entry.rows.map((r) => renderRow(r, i >= spotifyFixed ? spotifySortable.rowProps(i) : undefined))}
+                  </div>
+                ))}
+              </div>
+            )}
+            {importRows.length > 0 && (
+              <div className={`space-y-0.5${entries.length > 0 || spotifyEntries.length > 0 ? " mt-0.5" : ""}`}>{importRows.map((r) => renderRow(r, undefined))}</div>
             )}
           </>
         )}
