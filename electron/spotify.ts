@@ -370,6 +370,17 @@ export function connectSpotify(parent: BrowserWindow | null): Promise<SpotifySta
   return connecting;
 }
 
+/**
+ * When the sign-in closes, Windows hands the foreground to whatever was open before it: the browser or mail the
+ * code was read from. Blutheist then sat behind it or minimized. Give the main window back, restored and focused.
+ */
+function bringBack(parent: BrowserWindow | null): void {
+  if (!parent || parent.isDestroyed()) return;
+  if (parent.isMinimized()) parent.restore();
+  if (!parent.isVisible()) parent.show();
+  parent.focus();
+}
+
 async function openSignIn(parent: BrowserWindow | null): Promise<SpotifyStatus> {
   const ses = session.fromPartition(PARTITION);
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
@@ -402,9 +413,13 @@ async function openSignIn(parent: BrowserWindow | null): Promise<SpotifyStatus> 
           console.warn("[blutheist] spotify: connect:", err instanceof Error ? err.message : err);
         }
       }
-      // Every window of the sign-in, a Facebook or Apple popup included.
+      // Every window of the sign-in, a Facebook or Apple popup included. Blutheist is brought forward before they
+      // close and again just after, because the system picks the next window to activate as each one goes.
+      bringBack(parent);
       for (const w of BrowserWindow.getAllWindows()) if (w.webContents.session === ses) w.close();
       signInWindow = null;
+      bringBack(parent);
+      setTimeout(() => bringBack(parent), 200);
       // The sealed copy is the only one kept.
       await ses.clearStorageData().catch(() => undefined);
       resolve(spotifyStatus());
