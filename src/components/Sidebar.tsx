@@ -83,6 +83,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
   const savedImports = useSavedImports((s) => s.items);
   const spotifyPinned = useSpotifyLayout((s) => s.pinned);
   const spotifyOrder = useSpotifyLayout((s) => s.order);
+  const spotifyHidden = useSpotifyLayout((s) => s.hidden);
   const navigate = useUI((s) => s.navigate);
   /** the page open in the middle panel: its row stays lit */
   const view = useUI((s) => s.view);
@@ -238,7 +239,7 @@ function LibraryPill({ compact }: { compact: boolean }) {
   const spotifyById = new Map<string, LibRow>(
     spotifyConnected
       ? spotifyPlaylists
-          .filter((p) => p.id !== "liked")
+          .filter((p) => p.id !== "liked" && !spotifyHidden.includes(p.id))
           .map((p): [string, LibRow] => [
             p.id,
             {
@@ -656,6 +657,14 @@ function LibraryPill({ compact }: { compact: boolean }) {
       if (route.name === "spotify") {
         openContextMenu(e.clientX, e.clientY, [
           ...(r.pin ? [{ label: r.pin.on ? "Unpin playlist" : "Pin playlist", icon: r.pin.on ? PinOff : Pin, action: r.pin.toggle }] : []),
+          {
+            label: "Remove from library",
+            icon: Trash2,
+            action: () => {
+              useSpotifyLayout.getState().hide(route.param ?? "");
+              useUI.getState().toast(`Removed “${r.title}” from your library. It's still on Spotify.`);
+            },
+          },
           {
             label: "Open in Spotify",
             icon: ExternalLink,

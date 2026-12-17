@@ -55,3 +55,16 @@ test("pin, unpin and order are kept, and survive a restart", () => {
   useSpotifyLayout.getState().togglePin("b");
   assert.deepEqual(layoutSpotify(["a", "b", "c"], useSpotifyLayout.getState().pinned, useSpotifyLayout.getState().order), { pinned: [], rest: ["a", "c", "b"] });
 });
+
+test("a removed playlist is hidden and unpinned, and comes back when added again", () => {
+  const st = () => useSpotifyLayout.getState();
+  st().togglePin("p1");
+  assert.equal(st().pinned.includes("p1"), true);
+  st().hide("p1");
+  st().hide("p1");
+  assert.deepEqual(st().hidden.filter((h) => h === "p1"), ["p1"]);
+  assert.equal(st().pinned.includes("p1"), false);
+  assert.equal(JSON.parse(data.get("blutheist-spotify-layout")).state.hidden.includes("p1"), true);
+  st().show("p1");
+  assert.equal(st().hidden.includes("p1"), false);
+});

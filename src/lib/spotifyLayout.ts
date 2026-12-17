@@ -1,6 +1,7 @@
 /**
- * How the connected Spotify account's playlists sit in Your Library: which are pinned (they stay on top, like a
- * pinned playlist of Blutheist's own) and the order the listener dragged the rest into. Kept on this computer
+ * How the connected Spotify account's playlists sit in Your Library: they all join it by themselves; which the
+ * listener took out (they stay in Spotify's own page and can be added back), which are pinned (they stay on top,
+ * like a pinned playlist of Blutheist's own) and the order the listener dragged the rest into. Kept on this computer
  * only, apart from the library store (which syncs and is backed up): the library never learns of these.
  */
 import { create } from "zustand";
@@ -12,7 +13,13 @@ interface SpotifyLayoutState {
   pinned: string[];
   /** the dragged order of the unpinned ones (ids Spotify no longer lists are ignored) */
   order: string[];
+  /** ids the listener removed from Your Library (the playlist itself stays on Spotify) */
+  hidden: string[];
   togglePin(id: string): void;
+  /** Take a playlist out of Your Library; it is unpinned too, so adding it back starts it plain. */
+  hide(id: string): void;
+  /** Put a removed playlist back. */
+  show(id: string): void;
   setOrder(ids: string[]): void;
 }
 
@@ -60,6 +67,14 @@ export const useSpotifyLayout = create<SpotifyLayoutState>()(
     (set, get) => ({
       pinned: [],
       order: [],
+      hidden: [],
+      hide(id) {
+        const { hidden, pinned } = get();
+        set({ hidden: hidden.includes(id) ? hidden : [...hidden, id], pinned: pinned.filter((p) => p !== id) });
+      },
+      show(id) {
+        set({ hidden: get().hidden.filter((h) => h !== id) });
+      },
       togglePin(id) {
         const { pinned } = get();
         set({ pinned: pinned.includes(id) ? pinned.filter((p) => p !== id) : [...pinned, id] });

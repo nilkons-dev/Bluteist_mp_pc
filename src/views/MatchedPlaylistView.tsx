@@ -22,6 +22,7 @@ import { downloadAll } from "../lib/downloads";
 import { fmtTime, plural, shortTitle } from "../lib/format";
 import { pendingImport } from "../lib/importSongs";
 import { ipcMessage, spotifyUrl, useSpotify } from "../lib/spotify";
+import { useSpotifyLayout } from "../lib/spotifyLayout";
 import { trackMenuItems } from "../lib/trackActions";
 import { useSongMatches, type MatchState } from "../lib/useSongMatches";
 import { useLibrary } from "../stores/library";
@@ -154,6 +155,7 @@ export function MatchedPlaylistView({ spotifyId, importId = "" }: { spotifyId: s
   const prefer = useSettings((s) => s.matchLanguage);
   // What the library already knows of the account's playlist: its name and owner show at once.
   const known = useSpotify((s) => (spotifyId === null ? undefined : s.playlists.find((p) => p.id === spotifyId)));
+  const removed = useSpotifyLayout((s) => spotifyId !== null && s.hidden.includes(spotifyId));
   const account = useSpotify((s) => s.status.name);
   const [playlist, setPlaylist] = useState<(ImportedPlaylist & { fromSpotify: boolean }) | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -227,6 +229,14 @@ export function MatchedPlaylistView({ spotifyId, importId = "" }: { spotifyId: s
     useUI.getState().toast(`Saved “${p.name}” to your library`, "success");
     useUI.getState().navigate({ name: "playlist", param: p.id });
   };
+  // A playlist of the connected account is in Your Library by itself: no copy to save. Only one the listener removed
+  // offers "Add to library", which puts it back there.
+  const ofAccount = !!spotifyId && spotifyId !== "liked" && !!known;
+  const addBack = (): void => {
+    if (!spotifyId) return;
+    useSpotifyLayout.getState().show(spotifyId);
+    useUI.getState().toast(`Added “${name}” to your library`, "success");
+  };
   const openMenu = (x: number, y: number): void =>
     useUI.getState().openContextMenu(x, y, [
       {
@@ -299,16 +309,25 @@ export function MatchedPlaylistView({ spotifyId, importId = "" }: { spotifyId: s
         <button type="button" className={HERO_ROUND} onClick={() => play(true)} disabled={!matched.length} aria-label="Shuffle" title="Shuffle">
           <Shuffle className="w-5 h-5" />
         </button>
-        <button
-          type="button"
-          className={HERO_PILL}
-          onClick={save}
-          disabled={!done || !matched.length}
-          title={done ? "Save the matched songs as a playlist" : "Available once every song is checked"}
-        >
-          <Plus className="w-[18px] h-[18px]" />
-          Save to library
-        </button>
+        {ofAccount ? (
+          removed && (
+            <button type="button" className={HERO_PILL} onClick={addBack} title="Put this playlist back in Your Library">
+              <Plus className="w-[18px] h-[18px]" />
+              Add to library
+            </button>
+          )
+        ) : (
+          <button
+            type="button"
+            className={HERO_PILL}
+            onClick={save}
+            disabled={!done || !matched.length}
+            title={done ? "Save the matched songs as a playlist" : "Available once every song is checked"}
+          >
+            <Plus className="w-[18px] h-[18px]" />
+            Save to library
+          </button>
+        )}
         <button type="button" className={HERO_ROUND} aria-label="More options" title="More options" onClick={(e) => openMenu(e.clientX, e.clientY)}>
           <MoreHorizontal className="w-5 h-5" />
         </button>
